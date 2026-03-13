@@ -1,0 +1,6 @@
+add hello
+add world
+left 5
+add _beautiful_
+right 5
+delete 3

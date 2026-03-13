@@ -1,0 +1,23 @@
+# Compiled binaries
+solution
+*.o
+*.out
+*.exe
+a.out
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Debug
+*.dSYM/
+
+# Cached problem copies (duplicates of originals in other folders)
+Problems/14_Likely_Problems/existing_*/

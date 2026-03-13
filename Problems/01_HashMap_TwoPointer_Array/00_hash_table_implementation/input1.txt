@@ -1,0 +1,8 @@
+put 1 10
+put 2 20
+get 1
+get 3
+put 2 25
+get 2
+remove 2
+get 2

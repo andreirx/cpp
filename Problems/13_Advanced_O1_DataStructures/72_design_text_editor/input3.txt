@@ -1,0 +1,8 @@
+add abcdefghijklmnopqrstuvwxyz
+left 10
+left 10
+left 10
+right 5
+delete 3
+add XYZ
+right 20

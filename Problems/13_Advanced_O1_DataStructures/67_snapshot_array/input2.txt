@@ -1,0 +1,18 @@
+5
+set 0 10
+set 1 20
+set 2 30
+snap
+set 0 100
+set 1 200
+snap
+set 0 1000
+snap
+get 0 0
+get 0 1
+get 0 2
+get 1 0
+get 1 1
+get 1 2
+get 2 0
+get 2 2

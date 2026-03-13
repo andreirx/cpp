@@ -1,0 +1,5 @@
+add 10 20
+remove 14 16
+query 10 14
+query 13 15
+query 16 17

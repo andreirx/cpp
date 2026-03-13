@@ -1,0 +1,15 @@
+20 3
+add hello
+add world
+add foo
+add bar
+add baz
+add qux
+contains hello
+contains world
+contains foo
+contains bar
+contains notfound
+contains missing
+contains xyz
+contains hello

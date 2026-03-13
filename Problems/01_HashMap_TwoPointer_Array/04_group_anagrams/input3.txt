@@ -1,0 +1,2 @@
+15
+a aa aaa ab ba abc bca cab acb bac cba aaaa aaab aaba abaa

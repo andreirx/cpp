@@ -1,0 +1,40 @@
+# Longest Repeating Character Replacement - Test Cases
+# Format: s | k | expected
+
+# Basic cases
+"ABAB" | 2 | 4            # Change both A's or both B's
+"AABABBA" | 1 | 4         # "AABBBBA" → "BBBB"
+
+# Edge cases
+"A" | 0 | 1               # Single char, no changes
+"A" | 1 | 1               # Single char, can't use k
+"AAAA" | 2 | 4            # All same, k unused
+"ABCD" | 2 | 3            # All different
+
+# k = 0 (no changes allowed)
+"AAABBB" | 0 | 3          # Longest run
+"ABCDE" | 0 | 1           # No repeats
+
+# k >= length (can change everything)
+"ABC" | 3 | 3
+"ABCDEF" | 10 | 6
+
+# Complex cases
+"AABBBCCC" | 2 | 5        # BBBBB or CCCCC
+"AAABCCC" | 2 | 5         # AAAA_ or _CCCC
+
+---
+# Test harness
+
+#include <cassert>
+
+void runTests() {
+    Solution sol;
+
+    assert(sol.characterReplacement("ABAB", 2) == 4);
+    assert(sol.characterReplacement("AABABBA", 1) == 4);
+    assert(sol.characterReplacement("A", 0) == 1);
+    assert(sol.characterReplacement("AAABBB", 0) == 3);
+
+    std::cout << "All tests passed!\n";
+}

@@ -1,0 +1,46 @@
+# Longest Substring Without Repeating - Test Cases
+# Format: s | expected
+
+# Basic cases
+"abcabcbb" | 3     # "abc"
+"bbbbb" | 1        # "b"
+"pwwkew" | 3       # "wke"
+
+# Edge cases
+"" | 0             # Empty string
+"a" | 1            # Single character
+"au" | 2           # Two different characters
+"aab" | 2          # "ab"
+"dvdf" | 3         # "vdf" - tricky: 'd' appears again but earlier occurrence is outside window
+
+# All unique
+"abcdefg" | 7
+
+# All same
+"aaaaa" | 1
+
+# Spaces and special characters
+" " | 1
+"  " | 1
+"a b c" | 3        # "a b" or " b " or "b c"
+
+# Numbers and mixed
+"123abc" | 6
+"12341" | 4        # "2341"
+
+---
+# Test harness
+
+#include <cassert>
+
+void runTests() {
+    Solution sol;
+
+    assert(sol.lengthOfLongestSubstring("abcabcbb") == 3);
+    assert(sol.lengthOfLongestSubstring("bbbbb") == 1);
+    assert(sol.lengthOfLongestSubstring("pwwkew") == 3);
+    assert(sol.lengthOfLongestSubstring("") == 0);
+    assert(sol.lengthOfLongestSubstring("dvdf") == 3);
+
+    std::cout << "All tests passed!\n";
+}

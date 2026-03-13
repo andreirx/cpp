@@ -1,0 +1,11 @@
+10
+insert a
+insert ab
+insert abc
+insert abcd
+search a
+search ab
+search abc
+search abcd
+search abcde
+startsWith abcd

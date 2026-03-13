@@ -1,0 +1,66 @@
+# Invert Binary Tree - Test Cases
+# Format: tree (level order) | expected (level order)
+
+# Basic cases
+[4,2,7,1,3,6,9] | [4,7,2,9,6,3,1]
+[2,1,3] | [2,3,1]
+[] | []
+
+# Edge cases
+[1] | [1]                         # Single node
+[1,2] | [1,null,2]                # Left child only
+[1,null,2] | [1,2]                # Right child only
+
+# Skewed trees
+[1,2,null,3,null,4] | [1,null,2,null,3,null,4]  # Left skewed → right skewed
+[1,null,2,null,3] | [1,2,null,3]                 # Right skewed → left skewed
+
+# Full binary tree
+[1,2,3,4,5,6,7] | [1,3,2,7,6,5,4]
+
+---
+# Test harness
+
+#include <cassert>
+#include <queue>
+
+// Helper to build tree from vector
+TreeNode* buildTree(const std::vector<int>& vals) {
+    if (vals.empty() || vals[0] == -1) return nullptr;
+
+    TreeNode* root = new TreeNode(vals[0]);
+    std::queue<TreeNode*> q;
+    q.push(root);
+    size_t i = 1;
+
+    while (!q.empty() && i < vals.size()) {
+        TreeNode* node = q.front();
+        q.pop();
+
+        if (i < vals.size() && vals[i] != -1) {
+            node->left = new TreeNode(vals[i]);
+            q.push(node->left);
+        }
+        i++;
+
+        if (i < vals.size() && vals[i] != -1) {
+            node->right = new TreeNode(vals[i]);
+            q.push(node->right);
+        }
+        i++;
+    }
+
+    return root;
+}
+
+void runTests() {
+    Solution sol;
+
+    auto tree1 = buildTree({4, 2, 7, 1, 3, 6, 9});
+    auto result1 = sol.invertTree(tree1);
+    // Verify: root->left->val should be 7
+    assert(result1->left->val == 7);
+    assert(result1->right->val == 2);
+
+    std::cout << "All tests passed!\n";
+}

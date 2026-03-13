@@ -1,0 +1,13 @@
+12
+push 100
+push 50
+push 25
+push 12
+push 6
+push 3
+getMin
+pop
+pop
+pop
+getMin
+top

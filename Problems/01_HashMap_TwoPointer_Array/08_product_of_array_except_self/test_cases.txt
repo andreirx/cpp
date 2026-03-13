@@ -1,0 +1,52 @@
+# Product of Array Except Self - Test Cases
+# Format: nums | expected
+
+# Basic cases
+[1,2,3,4] | [24,12,8,6]
+[-1,1,0,-3,3] | [0,0,9,0,0]
+
+# Edge cases
+[1,1] | [1,1]                         # Minimum size
+[0,0] | [0,0]                         # Multiple zeros
+[5,0] | [0,5]                         # Single zero
+
+# All same values
+[2,2,2,2] | [8,8,8,8]
+
+# Negatives
+[-1,-2,-3,-4] | [-24,-12,-8,-6]
+[-1,2,-3,4] | [-24,12,-8,6]
+
+# Contains 1s
+[1,2,1,4] | [8,4,8,2]
+
+# Large values (within constraints)
+[30,30,30] | [900,900,900]
+[-30,-30,30] | [-900,-900,900]
+
+# Zero handling
+[1,2,0,4] | [0,0,8,0]                 # One zero: only zero position non-zero
+[1,0,0,4] | [0,0,0,0]                 # Two zeros: all zero
+
+---
+# Test harness
+
+#include <cassert>
+
+void runTests() {
+    Solution sol;
+
+    std::vector<int> nums1 = {1, 2, 3, 4};
+    auto r1 = sol.productExceptSelf(nums1);
+    assert(r1 == std::vector<int>({24, 12, 8, 6}));
+
+    std::vector<int> nums2 = {-1, 1, 0, -3, 3};
+    auto r2 = sol.productExceptSelf(nums2);
+    assert(r2 == std::vector<int>({0, 0, 9, 0, 0}));
+
+    std::vector<int> nums3 = {1, 0, 0, 4};
+    auto r3 = sol.productExceptSelf(nums3);
+    assert(r3 == std::vector<int>({0, 0, 0, 0}));
+
+    std::cout << "All tests passed!\n";
+}

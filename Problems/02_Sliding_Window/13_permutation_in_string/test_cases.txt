@@ -1,0 +1,45 @@
+# Permutation in String - Test Cases
+# Format: s1 | s2 | expected
+
+# Basic cases
+"ab" | "eidbaooo" | true      # "ba" at index 3-4
+"ab" | "eidboaoo" | false     # No contiguous permutation
+
+# Edge cases
+"a" | "a" | true              # Single char match
+"a" | "b" | false             # Single char no match
+"ab" | "a" | false            # s1 longer than s2
+
+# Same strings
+"abc" | "abc" | true
+"abc" | "cba" | true
+
+# Permutation at different positions
+"abc" | "abcdef" | true       # At start
+"abc" | "defabc" | true       # At end
+"abc" | "deabcf" | true       # In middle
+
+# Repeated characters
+"aab" | "cbadaab" | true      # "aab" at end
+"aab" | "cbadaba" | false     # Has a,b but not "aab"
+
+# All same character
+"aaa" | "aaaa" | true
+"aaa" | "aab" | false
+
+---
+# Test harness
+
+#include <cassert>
+
+void runTests() {
+    Solution sol;
+
+    assert(sol.checkInclusion("ab", "eidbaooo") == true);
+    assert(sol.checkInclusion("ab", "eidboaoo") == false);
+    assert(sol.checkInclusion("a", "a") == true);
+    assert(sol.checkInclusion("ab", "a") == false);
+    assert(sol.checkInclusion("aab", "cbadaab") == true);
+
+    std::cout << "All tests passed!\n";
+}

@@ -1,0 +1,14 @@
+inc a
+inc b
+inc c
+inc a
+inc a
+inc b
+max
+min
+dec a
+max
+min
+dec c
+max
+min

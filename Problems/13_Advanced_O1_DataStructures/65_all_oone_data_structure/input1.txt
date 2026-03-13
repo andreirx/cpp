@@ -1,0 +1,7 @@
+inc hello
+inc hello
+max
+min
+inc leet
+max
+min

@@ -1,0 +1,7 @@
+init 3 1000
+allow user1 0
+allow user1 100
+allow user1 200
+allow user1 300
+allow user1 1001
+allow user2 0

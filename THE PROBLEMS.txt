@@ -1,0 +1,174 @@
+THE PROBLEMS
+
+Algorithm preparation list organized by pattern rather than by data structure. This is deliberate: technical interviews test pattern recognition, not trivia about trees vs. graphs in isolation.
+
+Split into three tiers based on frequency of appearance in C++ technical interviews.
+
+Tier 1: High Frequency (Expect at Least One)
+
+1. HashMap / Two Pointer / Array Manipulation
+These questions test whether you can think in terms of lookup tables and pointer manipulation without reaching for a sort.
+
+Problems:
+- Two Sum
+- Two Sum II (sorted input variant)
+- 3Sum
+- Group Anagrams
+- Top K Frequent Elements (min-heap variant)
+- Valid Anagram
+- Contains Duplicate
+- Product of Array Except Self
+
+The underlying algorithms:
+
+Hash table: insertion O(1) amortized, lookup O(1) amortized. Collision handling via chaining (linked list at bucket) or open addressing (linear probing). Be prepared to implement a full hashmap including rehashing, load factor, and collision handling. A hashmap is fundamentally an array of buckets where hash(key) % capacity gives you the index.
+
+Two pointers: converging pointers on sorted array. O(N) time, O(1) space. The invariant is: if sum too small, advance left; if too large, advance right.
+
+2. Sliding Window
+Relevant to viewport management, stream processing, and real-time analytics.
+
+Problems:
+- Longest Substring Without Repeating Characters
+- Minimum Window Substring (classic sliding window problem)
+- Maximum Sum Subarray of Size K
+- Longest Repeating Character Replacement
+- Permutation in String
+
+The algorithm: Maintain two pointers (left, right) defining a window. Expand right to include new elements. Contract left when a constraint is violated. The key insight: you never move left backward, so total work is O(N) despite the nested-looking loop.
+
+3. Graph Traversal: DFS / BFS
+Grid-based problems testing connected component analysis.
+
+Problems:
+- Number of Islands
+- Max Area of Island
+- Clone Graph
+- Course Schedule (topological sort)
+- Word Ladder (BFS shortest path)
+- Pacific Atlantic Water Flow
+
+The algorithms:
+
+DFS: Recursive or iterative with explicit stack. O(V+E) time, O(V) space. The grid version treats each cell as a node with 4 edges (up/down/left/right).
+
+BFS: Queue-based. O(V+E). Used when you need shortest path in unweighted graphs. Word Ladder is the canonical example: each word is a node, edges connect words that differ by one letter.
+
+Topological Sort: Kahn's algorithm (BFS with in-degree tracking) or DFS with post-order. O(V+E).
+
+4. Tree Traversal & Binary Search Trees
+Expect to provide both recursive AND iterative solutions.
+
+Problems:
+- Binary Tree Mirror / Invert Binary Tree
+- Maximum Depth of Binary Tree
+- Validate Binary Search Tree
+- Lowest Common Ancestor of BST
+- Binary Tree Level Order Traversal (BFS on tree)
+- Serialize and Deserialize Binary Tree (Hard — senior level)
+- Kth Smallest Element in BST
+
+The algorithms:
+
+Inorder/Preorder/Postorder: All O(N). Inorder on BST gives sorted output. You need to be able to convert any of these from recursive to iterative (using an explicit stack) on the spot.
+
+Level Order (BFS): Queue-based. Process level by level. Key: track level boundaries using queue size at each iteration.
+
+Serialization: Preorder traversal with null markers. Deserialization reconstructs using the same order. Tests your ability to encode structure into a flat format.
+
+
+Tier 2: Medium Frequency
+
+5. Dynamic Programming
+Common in online assessments. Expect medium-to-hard DP.
+
+Problems:
+- Best Time to Buy and Sell Stock
+- Climbing Stairs
+- Coin Change
+- Longest Increasing Subsequence
+- Minimum Jump Game
+- Unique Paths (2D grid DP)
+- House Robber
+- Longest Common Subsequence
+
+The mental model for DP:
+DP is memoized recursion. Every DP problem has:
+
+- State: What variables define a subproblem? (e.g., index i, remaining capacity k)
+- Transition: How does state[i] depend on previous states? (e.g., dp[i] = max(dp[i-1], dp[i-2] + nums[i]))
+- Base case: What's known? (e.g., dp[0] = 0)
+- Direction: Bottom-up (tabulation, iterative) or top-down (memoization, recursive)
+
+For the interview: always start by defining the recurrence relation verbally before writing code. This shows the interviewer you understand the structure.
+
+6. Stack-Based Problems
+Problems:
+- Valid Parentheses
+- Min Stack
+- Evaluate Reverse Polish Notation
+- Daily Temperatures (monotonic stack)
+- Largest Rectangle in Histogram (Hard — monotonic stack)
+- Middle Stack (custom implementation)
+
+Monotonic Stack is the key pattern here. It maintains elements in sorted order. When you encounter an element that violates the order, you pop and process. This gives O(N) solutions to problems that look like they need O(N²).
+
+7. Binary Search Variants
+Not just "find element in sorted array." Expect modified binary search.
+
+Problems:
+- Search in Rotated Sorted Array
+- Find Minimum in Rotated Sorted Array
+- Search a 2D Matrix
+- Koko Eating Bananas (binary search on answer space)
+- Find Peak Element
+
+The pattern: Whenever the problem has a monotonic property (if X works, everything >= X works), you can binary search on the answer space. This is different from "binary search on an array" — it's binary search on possible solutions.
+
+8. Linked List Manipulation
+Classic C++ territory.
+
+Problems:
+- Reverse Linked List
+- Merge Two Sorted Lists
+- Merge K Sorted Lists (heap-based — senior level)
+- Detect Cycle (Floyd's algorithm)
+- LRU Cache (doubly linked list + hashmap — senior/lead level)
+
+LRU Cache is critical for senior roles. It combines a doubly linked list (O(1) removal from middle) with a hashmap (O(1) lookup). Get and Put both O(1). This is a system design question disguised as a coding question.
+
+
+Tier 3: Occasional / Senior-Specific
+
+9. Trie (Prefix Tree)
+Relevant to search/autocomplete and text processing.
+
+Problems:
+- Implement Trie
+- Word Search II (DFS + Trie)
+
+10. Interval Problems
+Relevant to scheduling and timeline features.
+
+Problems:
+- Merge Intervals
+- Insert Interval
+- Non-overlapping Intervals
+- Meeting Rooms II
+
+11. Bit Manipulation
+Expect 1-2 questions.
+
+Problems:
+- Single Number (XOR trick)
+- Number of 1 Bits
+- Reverse Bits
+- Missing Number (XOR or sum formula)
+
+The XOR trick: a ^ a = 0, a ^ 0 = a. If every element appears twice except one, XOR everything together and the answer remains.
+
+12. Heap / Priority Queue
+Problems:
+- Top K Frequent Elements
+- Kth Largest Element in Array (quickselect O(N) average, or heap O(N log K))
+- Merge K Sorted Lists

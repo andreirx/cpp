@@ -1,0 +1,7 @@
+mkdir /goowmfn
+ls /goowmfn
+ls /
+addContent /goowmfn/c sbd
+ls /
+ls /goowmfn/c
+read /goowmfn/c

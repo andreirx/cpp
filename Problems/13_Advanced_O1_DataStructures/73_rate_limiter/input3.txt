@@ -1,0 +1,12 @@
+init 5 2000
+allow client_a 0
+allow client_b 100
+allow client_a 200
+allow client_a 400
+allow client_b 500
+allow client_a 600
+allow client_a 800
+allow client_a 1000
+allow client_a 2001
+allow client_a 2002
+allow client_b 2500

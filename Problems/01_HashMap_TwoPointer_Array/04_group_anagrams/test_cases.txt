@@ -1,0 +1,51 @@
+# Group Anagrams - Test Cases
+# Format: strs | expected groups (order within and between groups may vary)
+
+# Basic cases
+["eat","tea","tan","ate","nat","bat"] | [["bat"],["nat","tan"],["ate","eat","tea"]]
+[""] | [[""]]
+["a"] | [["a"]]
+
+# Edge cases
+["",""] | [["",""]]                      # Multiple empty strings
+["a","a"] | [["a","a"]]                  # Duplicates
+["abc","bca","cab","xyz"] | [["abc","bca","cab"],["xyz"]]
+
+# Single-character strings
+["a","b","a","c","b"] | [["a","a"],["b","b"],["c"]]
+
+# No anagrams
+["abc","def","ghi"] | [["abc"],["def"],["ghi"]]
+
+# All same length, all anagrams
+["abc","bca","cab","acb"] | [["abc","bca","cab","acb"]]
+
+# Long strings
+["aaaaaaaaaaab","baaaaaaaaaaa","aaaaaaaaaaba"] | [["aaaaaaaaaaab","baaaaaaaaaaa","aaaaaaaaaaba"]]
+
+---
+# Test harness
+
+#include <cassert>
+#include <set>
+
+void runTests() {
+    Solution sol;
+
+    // Test 1: Basic
+    std::vector<std::string> strs1 = {"eat", "tea", "tan", "ate", "nat", "bat"};
+    auto r1 = sol.groupAnagrams(strs1);
+    assert(r1.size() == 3);  // 3 groups
+
+    // Count group sizes
+    std::multiset<size_t> sizes;
+    for (const auto& group : r1) sizes.insert(group.size());
+    assert(sizes.count(1) == 1);  // one group of 1
+    assert(sizes.count(2) == 1);  // one group of 2
+    assert(sizes.count(3) == 1);  // one group of 3
+
+    // Test 2: Empty string
+    std::vector<std::string> strs2 = {""};
+    auto r2 = sol.groupAnagrams(strs2);
+    assert(r2.size() == 1 && r2[0].size() == 1);
+}

@@ -1,0 +1,9 @@
+mkdir /docs/projects/alpha
+addContent /docs/readme.txt Welcome to docs
+addContent /docs/readme.txt  - updated!
+ls /docs
+read /docs/readme.txt
+mkdir /docs/projects/beta
+ls /docs/projects
+addContent /docs/projects/alpha/design.md # Design Doc
+ls /docs/projects/alpha

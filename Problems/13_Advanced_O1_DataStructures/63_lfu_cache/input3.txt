@@ -1,0 +1,8 @@
+1
+put 1 100
+get 1
+put 2 200
+get 1
+get 2
+put 1 150
+get 1

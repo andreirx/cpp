@@ -1,0 +1,6 @@
+3 3
+aab
+aba
+baa
+4
+aab aba baa aaba

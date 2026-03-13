@@ -1,0 +1,10 @@
+put 1 100
+put 8 800
+put 15 1500
+put 22 2200
+get 1
+get 8
+get 15
+remove 8
+get 8
+get 15

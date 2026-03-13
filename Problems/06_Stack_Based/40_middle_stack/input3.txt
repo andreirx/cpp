@@ -1,0 +1,9 @@
+8
+push 1
+popMiddle
+push 2
+push 3
+popMiddle
+pop
+push 4
+popMiddle

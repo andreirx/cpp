@@ -1,0 +1,9 @@
+100 3
+add apple
+add banana
+add cherry
+contains apple
+contains banana
+contains cherry
+contains grape
+contains orange

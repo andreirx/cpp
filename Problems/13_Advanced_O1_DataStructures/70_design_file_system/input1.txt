@@ -1,0 +1,6 @@
+mkdir /a/b/c
+addContent /a/b/c/d hello
+ls /
+ls /a/b
+ls /a/b/c/d
+read /a/b/c/d

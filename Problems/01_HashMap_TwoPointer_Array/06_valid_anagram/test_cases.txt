@@ -1,0 +1,41 @@
+# Valid Anagram - Test Cases
+# Format: s | t | expected
+
+# Basic cases
+"anagram" | "nagaram" | true
+"rat" | "car" | false
+
+# Edge cases
+"a" | "a" | true
+"a" | "b" | false
+"ab" | "a" | false                    # Different lengths
+"" | "" | true                         # Empty strings (if allowed)
+
+# Same characters, different counts
+"aab" | "abb" | false
+"aacc" | "ccac" | false
+
+# All same character
+"aaa" | "aaa" | true
+"aaaa" | "aaa" | false
+
+# Longer strings
+"anagramanagram" | "naabormaagnmra" | false
+"abcdefghijklmnopqrstuvwxyz" | "zyxwvutsrqponmlkjihgfedcba" | true
+
+---
+# Test harness
+
+#include <cassert>
+
+void runTests() {
+    Solution sol;
+
+    assert(sol.isAnagram("anagram", "nagaram") == true);
+    assert(sol.isAnagram("rat", "car") == false);
+    assert(sol.isAnagram("a", "a") == true);
+    assert(sol.isAnagram("ab", "a") == false);
+    assert(sol.isAnagram("aab", "abb") == false);
+
+    std::cout << "All tests passed!\n";
+}

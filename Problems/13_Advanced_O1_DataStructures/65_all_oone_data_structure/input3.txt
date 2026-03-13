@@ -1,0 +1,16 @@
+inc foo
+inc foo
+inc foo
+inc bar
+inc bar
+inc baz
+max
+min
+dec foo
+dec foo
+max
+min
+dec bar
+dec bar
+max
+min

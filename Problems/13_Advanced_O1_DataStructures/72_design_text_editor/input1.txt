@@ -1,0 +1,8 @@
+add leetcode
+delete 4
+add practice
+right 3
+left 8
+delete 10
+left 2
+right 6

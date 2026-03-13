@@ -1,0 +1,50 @@
+# Course Schedule - Test Cases
+# Format: numCourses | prerequisites | expected
+
+# Basic cases
+2 | [[1,0]] | true                    # 0 → 1, valid
+2 | [[1,0],[0,1]] | false             # Cycle: 0 ↔ 1
+
+# Edge cases
+1 | [] | true                         # Single course, no prereqs
+3 | [] | true                         # Multiple courses, no prereqs
+3 | [[0,1],[0,2],[1,2]] | true        # Diamond: 2 → 1,0 and 2 → 0
+
+# Longer chain
+4 | [[1,0],[2,1],[3,2]] | true        # 0 → 1 → 2 → 3
+
+# Multiple starting points
+4 | [[1,0],[2,0],[3,1],[3,2]] | true
+
+# Cycle in part of graph
+4 | [[1,0],[2,1],[1,2]] | false       # 1 ↔ 2 cycle
+5 | [[1,0],[2,1],[3,2],[1,3]] | false # 1 → 2 → 3 → 1
+
+# Self-loop
+1 | [[0,0]] | false                   # Course requires itself
+
+# Disconnected components
+4 | [[1,0],[3,2]] | true              # Two separate chains
+
+---
+# Test harness
+
+#include <cassert>
+
+void runTests() {
+    Solution sol;
+
+    std::vector<std::vector<int>> p1 = {{1,0}};
+    assert(sol.canFinish(2, p1) == true);
+
+    std::vector<std::vector<int>> p2 = {{1,0},{0,1}};
+    assert(sol.canFinish(2, p2) == false);
+
+    std::vector<std::vector<int>> p3 = {};
+    assert(sol.canFinish(3, p3) == true);
+
+    std::vector<std::vector<int>> p4 = {{1,0},{2,1},{3,2}};
+    assert(sol.canFinish(4, p4) == true);
+
+    std::cout << "All tests passed!\n";
+}

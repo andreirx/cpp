@@ -1,0 +1,11 @@
+3
+put 1 100
+put 2 200
+put 3 300
+get 2
+put 4 400
+get 1
+get 3
+get 4
+put 5 500
+get 2

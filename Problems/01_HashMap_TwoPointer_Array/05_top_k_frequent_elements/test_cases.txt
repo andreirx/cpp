@@ -1,0 +1,52 @@
+# Top K Frequent Elements - Test Cases
+# Format: nums | k | expected (order may vary)
+
+# Basic cases
+[1,1,1,2,2,3] | 2 | [1,2]
+[1] | 1 | [1]
+
+# All same frequency
+[1,2,3] | 2 | [1,2] or [1,3] or [2,3]  # Any 2 valid since all freq=1
+
+# All same element
+[1,1,1,1] | 1 | [1]
+
+# Larger example
+[1,1,1,2,2,2,3,3,4] | 2 | [1,2]
+[4,1,-1,2,-1,2,3] | 2 | [-1,2]
+
+# k equals number of unique elements
+[1,2,3,4,5] | 5 | [1,2,3,4,5]
+
+# Negative numbers
+[-1,-1,2,2,3] | 2 | [-1,2]
+
+---
+# Test harness
+
+#include <cassert>
+#include <set>
+#include <algorithm>
+
+void runTests() {
+    Solution sol;
+
+    // Test 1
+    std::vector<int> nums1 = {1, 1, 1, 2, 2, 3};
+    auto r1 = sol.topKFrequent(nums1, 2);
+    std::set<int> expected1 = {1, 2};
+    std::set<int> actual1(r1.begin(), r1.end());
+    assert(expected1 == actual1);
+
+    // Test 2: Single element
+    std::vector<int> nums2 = {1};
+    auto r2 = sol.topKFrequent(nums2, 1);
+    assert(r2.size() == 1 && r2[0] == 1);
+
+    // Test 3: Negative numbers
+    std::vector<int> nums3 = {-1, -1, 2, 2, 3};
+    auto r3 = sol.topKFrequent(nums3, 2);
+    std::set<int> expected3 = {-1, 2};
+    std::set<int> actual3(r3.begin(), r3.end());
+    assert(expected3 == actual3);
+}

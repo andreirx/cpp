@@ -1,0 +1,8 @@
+set config version1 10
+set config version2 20
+set config version3 30
+get config 5
+get config 10
+get config 15
+get config 25
+get config 100

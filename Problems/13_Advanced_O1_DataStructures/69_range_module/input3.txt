@@ -1,0 +1,11 @@
+add 1 5
+add 10 15
+add 20 25
+query 1 25
+add 5 10
+add 15 20
+query 1 25
+remove 8 18
+query 1 8
+query 8 18
+query 18 25

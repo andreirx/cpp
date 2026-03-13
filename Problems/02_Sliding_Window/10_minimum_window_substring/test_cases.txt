@@ -1,0 +1,50 @@
+# Minimum Window Substring - Test Cases
+# Format: s | t | expected
+
+# Basic cases
+"ADOBECODEBANC" | "ABC" | "BANC"
+"a" | "a" | "a"
+"a" | "aa" | ""
+
+# Edge cases
+"aa" | "aa" | "aa"
+"ab" | "a" | "a"
+"ab" | "b" | "b"
+"abc" | "ac" | "abc"
+"acbbaca" | "aba" | "baca"
+
+# No valid window
+"xyz" | "abc" | ""
+
+# t longer than s
+"a" | "abc" | ""
+
+# Entire string is minimum window
+"abc" | "abc" | "abc"
+
+# Multiple valid windows, return minimum
+"ABAACBAB" | "ABC" | "ACB"
+
+# Case sensitivity
+"aA" | "a" | "a"
+"aA" | "A" | "A"
+
+# Repeated characters in t
+"aaab" | "aab" | "aab"
+
+---
+# Test harness
+
+#include <cassert>
+
+void runTests() {
+    Solution sol;
+
+    assert(sol.minWindow("ADOBECODEBANC", "ABC") == "BANC");
+    assert(sol.minWindow("a", "a") == "a");
+    assert(sol.minWindow("a", "aa") == "");
+    assert(sol.minWindow("aa", "aa") == "aa");
+    assert(sol.minWindow("acbbaca", "aba") == "baca");
+
+    std::cout << "All tests passed!\n";
+}

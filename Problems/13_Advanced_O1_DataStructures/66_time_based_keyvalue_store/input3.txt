@@ -1,0 +1,14 @@
+set user1 alice 100
+set user1 bob 200
+set user1 charlie 300
+set user2 dave 150
+set user2 eve 250
+get user1 50
+get user1 100
+get user1 150
+get user1 250
+get user1 500
+get user2 100
+get user2 200
+get user2 300
+get nonexistent 100

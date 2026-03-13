@@ -1,0 +1,6 @@
+# Max Area of Island - Test Cases
+
+[[0,0,1,0,0],[0,0,0,0,0],[0,0,1,1,0]] | 2
+[[0,0,0],[0,0,0]] | 0   # No islands
+[[1]] | 1               # Single cell island
+[[1,1],[1,1]] | 4       # Full grid island

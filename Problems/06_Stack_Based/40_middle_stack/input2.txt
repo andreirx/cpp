@@ -1,0 +1,16 @@
+15
+push 1
+push 2
+pushMiddle 100
+push 3
+push 4
+pushMiddle 200
+popMiddle
+pop
+popMiddle
+pop
+popMiddle
+push 5
+push 6
+popMiddle
+pop

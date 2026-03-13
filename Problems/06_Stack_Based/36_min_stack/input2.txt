@@ -1,0 +1,16 @@
+15
+push 5
+push 5
+push 5
+getMin
+pop
+getMin
+push 1
+getMin
+pop
+getMin
+push 10
+push -5
+getMin
+pop
+getMin

@@ -1,0 +1,12 @@
+50 5
+add cat
+add dog
+add bird
+add fish
+add horse
+contains cat
+contains dog
+contains elephant
+contains tiger
+contains bird
+contains snake
