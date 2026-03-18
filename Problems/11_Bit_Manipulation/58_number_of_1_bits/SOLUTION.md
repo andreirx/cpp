@@ -94,7 +94,28 @@ int hammingWeight(uint32_t n) {
 int count = __builtin_popcount(n);  // GCC/Clang
 ```
 
-Uses hardware instruction if available.
+### What Happens at the Hardware Level
+
+On x86 processors with SSE4.2 support (Intel Nehalem 2008+, AMD Barcelona 2007+),
+`__builtin_popcount` compiles to the **POPCNT** instruction:
+
+```
+POPCNT eax, ebx    ; count 1-bits in ebx, store in eax
+; Latency: 3 cycles, throughput: 1 per cycle (Intel)
+```
+
+This is a single instruction that counts all set bits in hardware — no loops, no
+tables, no branching. The CPU has dedicated circuitry for this operation.
+
+On ARM (AArch64), the equivalent is `CNT` (count bits per byte) followed by
+`ADDV` (sum across vector lanes).
+
+On processors WITHOUT hardware support, GCC/Clang fall back to a software
+implementation using the parallel bit-counting technique (similar to Approach 3
+but done in registers with arithmetic instead of table lookups).
+
+To ensure POPCNT is used: compile with `-mpopcnt` or `-march=native`. Without
+these flags, GCC may emit the software fallback even on capable hardware.
 
 ## Edge Cases
 
@@ -131,4 +152,23 @@ vector<int> countBits(int n) {
 }
 ```
 
-Uses DP: bits(n) = bits(n/2) + last bit
+### Why This Recurrence Works
+
+The number of set bits in `i` equals the number of set bits in `i` with its last
+bit removed, plus the value of that last bit:
+
+```
+i      = 1011 (11 in decimal, 3 set bits)
+i >> 1 = 0101 (5 in decimal, 2 set bits)  ← drops last bit
+i & 1  = 1    (last bit was set)
+
+dp[11] = dp[5] + 1 = 2 + 1 = 3 ✓
+```
+
+Right-shifting by 1 discards the least significant bit. `i & 1` captures whether
+that discarded bit was 0 or 1. Since `i >> 1 < i`, the DP always references an
+already-computed value.
+
+The alternative recurrence `dp[i] = dp[i & (i-1)] + 1` uses Brian Kernighan's
+trick: `i & (i-1)` clears the lowest set bit, and we add 1 to account for it.
+Same result, different decomposition

@@ -8,6 +8,32 @@ At each position, we can either:
 
 This is exactly Climbing Stairs with validity constraints.
 
+### Why This is Structurally Climbing Stairs
+
+In Climbing Stairs, you reach step i by taking either:
+- A 1-step from step i-1: `dp[i] += dp[i-1]`
+- A 2-step from step i-2: `dp[i] += dp[i-2]`
+
+Both transitions are always valid. The recurrence is:
+```
+dp[i] = dp[i-1] + dp[i-2]   (Fibonacci)
+```
+
+In Decode Ways, the structure is identical — you "consume" either 1 or 2 characters from the
+string — but each transition has a validity check:
+
+```
+If single digit is valid (1-9):  dp[i] += dp[i-1]     // "1-step"
+If two digits are valid (10-26): dp[i] += dp[i-2]     // "2-step"
+```
+
+The recurrence is Fibonacci with conditional terms. When both are valid, dp[i] = dp[i-1] + dp[i-2].
+When only one is valid, one term drops. When neither is valid (e.g., "00"), dp[i] = 0 and
+propagation dies — there's no way to decode the string.
+
+This mapping generalizes: any problem where you partition a sequence by consuming 1 or 2
+elements at a time, with local validity checks, reduces to constrained Fibonacci.
+
 ## Recurrence Relation
 
 ```

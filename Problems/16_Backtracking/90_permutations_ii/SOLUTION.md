@@ -82,6 +82,29 @@ Think of it as enforcing an order among duplicates:
 
 Alternatively: "The only way to use nums[i] is if nums[i-1] is already in the permutation."
 
+### Why This Produces Exactly One Representative Per Equivalence Class
+
+Two permutations are "equivalent" if they differ only in which physical copy of a duplicate
+occupies each position. For example, with `[1a, 1b, 2]`:
+- `[1a, 1b, 2]` and `[1b, 1a, 2]` are equivalent (same values at each position)
+
+The `!used[i-1]` rule enforces a **canonical form**: among all equivalent permutations, we
+generate only the one where duplicate copies appear in their sorted (original array) order.
+
+**Proof sketch:**
+1. **At most one representative**: The rule forces `1a` before `1b` in every generated
+   permutation. For k copies of the same value, there are k! orderings of those copies.
+   The rule selects exactly one ordering (the sorted one), so duplicates are eliminated.
+
+2. **At least one representative**: For every distinct value sequence, there exists exactly
+   one assignment of physical copies that respects the sorted order. The rule permits this
+   assignment. So no valid distinct permutation is missed.
+
+This is a general technique. Whenever you have k interchangeable items and want to avoid
+counting rearrangements of identical items, impose an arbitrary total order on them and
+only generate arrangements that respect that order. Sorting + `!used[i-1]` is the
+implementation of this principle.
+
 ## Complexity
 
 **Time: O(n * n!)**

@@ -8,6 +8,34 @@ Think about the last characters of both strings:
 
 `dp[i][j]` = minimum operations to convert `word1[0..i-1]` to `word2[0..j-1]`
 
+## What is Two-String DP?
+
+Edit distance belongs to a family of problems that operate on **two sequences** using a 2D
+DP table where `dp[i][j]` represents the answer for prefixes `A[0..i-1]` and `B[0..j-1]`.
+
+**The "last character" reasoning pattern:**
+
+Every problem in this family has the same proof structure. To compute dp[i][j], examine what
+happens with `A[i-1]` and `B[j-1]` (the last characters of the current prefixes):
+
+1. They participate together somehow → depends on dp[i-1][j-1] (both consumed)
+2. Only A's last character participates → depends on dp[i-1][j] (A shrinks)
+3. Only B's last character participates → depends on dp[i][j-1] (B shrinks)
+
+Each cell depends on at most 3 neighbors: diagonal, above, left. This is why space
+optimization to O(min(m,n)) always works — you only need the previous row.
+
+**Problems using this framework:**
+
+| Problem | dp[i][j] meaning | Diagonal | Above | Left |
+|---|---|---|---|---|
+| Edit Distance | min ops A→B | match/replace | delete from A | insert into A |
+| LCS | longest common subseq | match (extend) | skip A[i-1] | skip B[j-1] |
+| Regex Matching | does A match pattern B | char match | — | — (special * logic) |
+| Distinct Subsequences | ways B appears in A | match | skip A[i-1] | — |
+
+The framework is always the same. Only the cell-level logic changes.
+
 ## Recurrence Relation
 
 ```

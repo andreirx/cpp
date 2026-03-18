@@ -155,12 +155,102 @@ More efficient than `std::stack<char>` for getting last 10 chars.
 
 ## Alternative Data Structures
 
-For very large texts with many edits:
-- **Gap Buffer**: Array with gap at cursor
-- **Rope**: Tree of strings
-- **Piece Table**: References to original + edits
+For very large texts with many edits, three data structures dominate real editor
+implementations. The two-stack model above is optimal for interview scope; these
+are for production understanding.
 
-Two-stack is optimal for interview scope.
+### Gap Buffer
+
+An array with a "gap" (empty space) at the cursor position. Typing fills the gap.
+Moving the cursor shifts the gap. Explained in the Tech Lead section below.
+
+### What is a Rope?
+
+A rope is a balanced binary tree where **leaves store string fragments** and
+**internal nodes store the total character count of their left subtree**. The
+full text is the left-to-right concatenation of all leaves.
+
+```
+         [13]              ← root: left subtree has 13 chars
+        /    \
+     [6]      [7]          ← left subtree has 6 chars, right has 7
+    /   \    /   \
+  "Hello " "world" "!\nBye"  ← leaf strings (actual data)
+```
+
+**How operations work:**
+
+**Index(i):** Traverse from root. At each node, if i < node.leftCount, go left;
+otherwise subtract leftCount from i and go right. At a leaf, index into the string.
+O(log n) total.
+
+**Insert at position i:** Split the rope at position i (producing two ropes), create
+a new leaf for the inserted text, concatenate: left + new + right. Split and concat
+are each O(log n) because they walk the tree height.
+
+**Delete range [i, j):** Split at i, split right part at j-i, discard the middle,
+concatenate left and right. O(log n).
+
+**Concatenation:** Create a new root whose left child is rope A and right child is
+rope B. O(1) if you don't rebalance; O(log n) if you do.
+
+**Why ropes win for large documents:**
+- Insert/delete at any position is O(log n), not O(n) like arrays
+- Concatenation is O(1) or O(log n), not O(n)
+- Memory: no large contiguous allocation needed — leaf strings can be small
+- Drawback: sequential character access is O(log n) per character (cache-unfriendly)
+
+Used by Xi editor (Google), some versions of the Rust `ropey` crate.
+
+### What is a Piece Table?
+
+A piece table represents text as a sequence of **references** (pieces) into two
+buffers, rather than storing the text itself in a mutable structure.
+
+```
+Original buffer (read-only):  "Hello world"
+Add buffer (append-only):     "beautiful "
+
+Piece table:
+  ┌────────────────┬───────┬────────┐
+  │ Buffer         │ Start │ Length │
+  ├────────────────┼───────┼────────┤
+  │ original       │   0   │   6    │  → "Hello "
+  │ add            │   0   │  10    │  → "beautiful "
+  │ original       │   6   │   5    │  → "world"
+  └────────────────┴───────┴────────┘
+
+Logical text: "Hello beautiful world"
+```
+
+**How operations work:**
+
+**Insert "beautiful " at position 6:**
+1. Find the piece containing position 6 (the first piece, "Hello world", ends at 11)
+2. Split that piece at offset 6: ["Hello ", "world"]
+3. Insert a new piece pointing to the add buffer
+4. Append "beautiful " to the add buffer
+
+**Delete characters 6-15:** Split pieces at boundaries, remove the middle piece(s).
+
+**Key properties:**
+- **Original buffer is never modified.** Undo is trivial: restore old piece table.
+- **Add buffer is append-only.** No shifting, no copying existing text.
+- **Pieces are small metadata** (buffer ID + start + length), not text copies.
+
+**Trade-off vs Rope:**
+
+| Aspect | Rope | Piece Table |
+|--------|------|-------------|
+| Insert | O(log n) | O(pieces) to find, O(1) to insert piece |
+| Delete | O(log n) | O(pieces) to find, O(1) to remove piece |
+| Memory | Tree overhead per node | Two buffers + small table |
+| Undo | Complex (save tree versions) | Trivial (save piece table) |
+| Implementation | Complex (balancing) | Simple |
+
+Piece tables are used by VS Code's text buffer and were historically used by
+Microsoft Word. With the piece table stored as a balanced tree (e.g., red-black
+tree of pieces), find operations become O(log p) where p = number of pieces.
 
 ---
 

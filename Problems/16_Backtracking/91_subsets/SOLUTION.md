@@ -85,11 +85,28 @@ FOR each num in nums:
 
 ## Approach 3: Bit Manipulation
 
-### Why It Works
+### Why It Works: The Subset-Binary Bijection
 
-Each subset corresponds to an n-bit binary number:
+Each subset of an n-element set corresponds to exactly one n-bit binary number. This is a
+**bijection** (one-to-one and onto mapping):
+
+- For each element nums[i], there are exactly two states: included (1) or excluded (0)
+- An n-element set has n independent binary decisions
+- An n-bit binary number encodes exactly n independent binary decisions
+- Therefore: subsets of {nums[0], ..., nums[n-1]} ↔ integers in [0, 2^n - 1]
+
+The mapping is:
 - Bit i = 1 means nums[i] is included
 - Bit i = 0 means nums[i] is excluded
+
+**Why this is a bijection (not just a mapping):**
+- **Injective (no collisions):** Two different subsets differ in at least one element, so
+  their bitmasks differ in at least one bit, producing different integers.
+- **Surjective (nothing missed):** Every n-bit integer corresponds to some subset — read
+  each bit to decide which elements to include.
+
+This is the same principle behind the mathematical identity |P(S)| = 2^|S| (the power set
+of an n-element set has 2^n elements).
 
 For n=3:
 ```

@@ -55,13 +55,57 @@ After detecting cycle, find where it begins:
 
 ### Why This Works
 
-Mathematical proof:
-- Let X = distance from head to cycle start
-- Let Y = distance from cycle start to meeting point
-- Fast traveled 2(X + Y), slow traveled X + Y
-- Difference = X + Y = cycle length C (fast lapped slow)
-- Distance from meeting point to cycle start = C - Y = X
-- So moving X steps from both head and meeting point lands at cycle start
+**Setup:**
+
+```
+        X nodes           Y nodes
+head ─────────→ entry ─────────→ meeting point
+                  ↑                    ↓
+                  └────────────────────┘
+                       C - Y nodes
+                 (total cycle length = C)
+```
+
+- X = distance from head to cycle entry
+- Y = distance from cycle entry to meeting point (within cycle)
+- C = cycle length
+
+**Phase 1 analysis (general case):**
+
+When slow and fast meet:
+- Slow has traveled X + Y steps
+- Fast has traveled 2(X + Y) steps (twice slow's speed)
+- Fast has also traveled X + Y + nC steps for some integer n ≥ 1 (fast entered
+  the cycle and completed n full laps beyond slow's path)
+
+Setting these equal:
+
+```
+2(X + Y) = X + Y + nC
+X + Y = nC
+X = nC - Y
+```
+
+Note: n ≥ 1 (fast must go around at least once to catch slow). The common
+simplification assumes n = 1, but the proof works for any n.
+
+**Phase 2 analysis:**
+
+Start one pointer at head, one at the meeting point. Both advance one step at
+a time. After X steps:
+
+- Pointer from head: arrives at cycle entry (by definition, X steps from head)
+- Pointer from meeting point: travels X = nC - Y steps forward
+  - Currently Y nodes past cycle entry
+  - After nC - Y more steps in a cycle of length C:
+    position = (Y + nC - Y) mod C = nC mod C = 0 = cycle entry
+
+Both pointers arrive at the cycle entry after exactly X steps. Since X is the
+same for both, they meet there.
+
+**Why multiples of C don't matter:** Any full lap around the cycle (C steps)
+brings a pointer back to the same position. So nC - Y steps is equivalent to
+C - Y steps within the cycle. The extra (n-1) laps are invisible.
 
 ## C++ Implementation (Detect)
 

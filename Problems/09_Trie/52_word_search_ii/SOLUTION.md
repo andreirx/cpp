@@ -9,7 +9,39 @@ Build a Trie from the word list, then DFS from each cell checking against the Tr
 Without Trie: For each word, do separate DFS → O(W × M × N × 4^L)
 With Trie: One DFS explores all words simultaneously → O(M × N × 4^L)
 
-The Trie acts as a "filter" during traversal.
+### How the Trie Prunes the Search Space
+
+**The naive approach** searches for each word independently: start at every cell,
+try to match word[0], word[1], ... character by character. For W words, this
+repeats the entire grid search W times.
+
+**With a Trie**, a single DFS explores ALL words simultaneously. At each cell,
+instead of checking against one word, we check against the Trie node. The Trie
+node encodes which characters can continue ANY word from the current prefix:
+
+```
+Searching from cell (0,0)='o' with words ["oath", "oar", "oat", "orange"]:
+
+Without Trie: 4 separate DFS searches from (0,0)
+With Trie:    1 DFS from (0,0), Trie node 'o' has children {a}
+              → only explore cells containing 'a'
+              → Trie node 'oa' has children {t, r, n}
+              → explore cells containing 't', 'r', or 'n'
+              → one traversal tests all 4 words
+```
+
+**Why 4^L is much smaller in practice:** The theoretical 4^L assumes every
+direction at every step leads to a valid Trie child. In reality, at each cell the
+Trie has at most a few valid children out of 26 possible letters. If only 2 of 4
+neighboring cells match a Trie child, the branching factor drops from 4 to ~2,
+and 2^L << 4^L. For a typical English dictionary, most Trie branches terminate
+within a few characters, so the effective depth is much less than L.
+
+**The pruning cut:** When `node->children[c - 'a']` is null, the DFS immediately
+returns. This means: no word in the entire dictionary can continue with character
+`c` after the current prefix. All words sharing that prefix are eliminated in
+one check. Without the Trie, you'd only discover this after completing the
+comparison for each individual word.
 
 ## Approach: Trie + Backtracking DFS
 

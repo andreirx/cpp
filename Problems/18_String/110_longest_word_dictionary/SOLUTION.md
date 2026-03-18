@@ -10,6 +10,24 @@ A word W of length m can be "built one character at a time" if and only if:
 
 In a Trie, this means: every node on the path from root to W must have `isEndOfWord = true`.
 
+### Why This Property is Natural in a Trie
+
+In a hash set, checking "do all prefixes exist?" requires m separate lookups — extract
+each prefix W[0:1], W[0:2], ..., W[0:m] and check if it's in the set. Total: O(m^2) due
+to substring creation.
+
+In a Trie, the path from root to any node IS the sequence of all prefixes. Walking from
+root to the node for "world" passes through nodes for "w", "wo", "wor", "worl", "world".
+Checking whether each is a dictionary word is a single boolean check (isEndOfWord) at each
+node — O(m) total, no substring creation.
+
+This is why the Trie is the natural data structure for this problem: the "all prefixes
+must be words" constraint maps directly to "all nodes on the path must have isEndOfWord
+= true," which is just a path property in the tree.
+
+For a full explanation of how Tries work under the hood (node structure, array children,
+memory layout, O(m) operations), see problem 109 (Add and Search Word).
+
 ## Approach: Trie + BFS
 
 ### Why BFS Over DFS?

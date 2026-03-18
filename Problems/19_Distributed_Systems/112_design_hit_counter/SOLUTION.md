@@ -33,7 +33,26 @@ public:
 
 ## Approach 2: Circular Array (Optimal)
 
-Use fixed-size array with modular indexing. Each slot stores the timestamp and count for that second.
+### What is a Circular Buffer?
+
+A circular buffer (ring buffer) is a fixed-size array where the write position wraps around
+to the beginning when it reaches the end. It uses **modular arithmetic** (`index % size`)
+to map an unbounded sequence of positions onto a fixed set of slots.
+
+```
+Logical timeline:    ... 298  299  300  301  302  303 ...
+Array index:         ... 298  299    0    1    2    3 ...
+                                   ↑ wraps around
+```
+
+**Why it works:** At any moment, we only care about the last W events (here W=300 seconds).
+Events older than W are irrelevant. A circular buffer of size W naturally overwrites old
+data as new data arrives — no explicit deletion needed.
+
+**The staleness check:** When we read slot `i`, the stored timestamp tells us WHEN that
+slot was last written. If `current_time - stored_timestamp >= W`, the data is stale (from
+a previous cycle through the buffer) and should be ignored. This is cheaper than explicitly
+clearing old entries.
 
 **Key insight**: At most 300 distinct seconds matter. Use `timestamp % 300` as index.
 

@@ -92,6 +92,38 @@ row 3:  3   4   5   6
 Queen at (0,3) has row+col=3, so (1,2), (2,1), (3,0) are blocked.
 ```
 
+## What is Constraint Propagation?
+
+The N-Queens solution maintains three sets (cols, diag1, diag2) that track which columns and
+diagonals are blocked. This is **constraint propagation** — a general technique where placing
+an element immediately updates the set of valid placements for all future elements.
+
+The idea: instead of checking all previously placed queens each time (O(queens_so_far)), we
+precompute the effect of each placement on future choices. The sets represent the
+**accumulated constraints** from all queens placed so far.
+
+**How it works step by step:**
+
+```
+Place queen at (row=0, col=2):
+  Before: cols={}, diag1={}, diag2={}         → all 4 columns available
+  After:  cols={2}, diag1={-2}, diag2={2}     → 3 columns available for row 1
+
+Place queen at (row=1, col=0):
+  Before: cols={2}, diag1={-2}, diag2={2}
+  After:  cols={0,2}, diag1={-2,1}, diag2={1,2}
+
+  Row 2 check: col=0 blocked (cols), col=1 blocked (diag2: 2+1=3? No. diag1: 2-1=1? YES)
+```
+
+**Why propagation beats brute-force checking:**
+- Without propagation: each placement checks against all k previous queens → O(k) per check
+- With propagation: each placement checks three hash sets → O(1) per check
+- The constraint sets are updated incrementally (O(1) to add/remove) during choose/unchoose
+
+This principle appears in Sudoku solvers (track which digits are available per row/col/box),
+graph coloring (track which colors are available per vertex), and scheduling problems.
+
 ## Complexity Analysis
 
 **Time:** O(n!)
@@ -128,7 +160,45 @@ void backtrack(int row, int cols, int diag1, int diag2) {
 }
 ```
 
-This eliminates hash set overhead entirely.
+### How the Bitmask Operations Work
+
+Each integer represents a set of columns. Bit i = 1 means column i is blocked/occupied.
+
+**`(1 << n) - 1`**: Creates a mask with the lowest n bits set. For n=4: `0b1111`. This
+represents "all columns exist."
+
+**`cols | diag1 | diag2`**: Union of all blocked columns (from direct column conflict,
+main diagonal conflict, and anti-diagonal conflict).
+
+**`~(cols | diag1 | diag2) & mask`**: The complement gives available columns. The `& mask`
+clears bits above position n (since we only have n columns).
+
+**`available & -available`**: Isolates the lowest set bit. This works because `-available`
+in two's complement is `~available + 1`. The AND preserves only the lowest 1-bit.
+Example: `available = 0b1010`, `-available = 0b0110`, AND = `0b0010`.
+
+**Why diagonal shifts: `(diag1 | col) << 1` and `(diag2 | col) >> 1`:**
+
+A queen at column c on row r blocks:
+- Main diagonal: column c-1 on row r+1, column c-2 on row r+2, etc.
+- Anti-diagonal: column c+1 on row r+1, column c+2 on row r+2, etc.
+
+Left-shifting the diagonal mask by 1 moves each blocked column one position left — exactly
+matching how the main diagonal progresses to the next row. Right-shifting does the same for
+anti-diagonals.
+
+```
+Row 0: Queen at col 2.  diag1 = 0b0100
+Row 1: diag1 << 1     = 0b1000  (blocks col 3 on row 1)
+Row 2: diag1 << 1     = 0b10000 (blocks col 4 — off board for n=4)
+
+Row 0: Queen at col 2.  diag2 = 0b0100
+Row 1: diag2 >> 1     = 0b0010  (blocks col 1 on row 1)
+Row 2: diag2 >> 1     = 0b0001  (blocks col 0 on row 2)
+```
+
+The bitmask approach eliminates hash set overhead entirely — all constraint checking becomes
+bitwise operations (single CPU cycle each).
 
 ## N-Queens II Variant
 

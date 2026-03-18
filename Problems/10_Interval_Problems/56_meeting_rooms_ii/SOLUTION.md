@@ -4,6 +4,41 @@
 
 Find the **maximum number of overlapping meetings** at any point in time. This equals the minimum rooms needed.
 
+## What is the Sweep Line Technique?
+
+The sweep line (or line sweep) is an algorithmic paradigm from computational
+geometry. The idea: instead of reasoning about all intervals simultaneously,
+imagine a vertical line sweeping across the time axis from left to right. At
+each "event" (a point where the situation changes), update a running state.
+
+```
+Time →   0    5    10   15   20   30
+         |    |    |    |    |    |
+Meeting1 |============================|     [0, 30]
+Meeting2      |====|                        [5, 10]
+Meeting3                |====|              [15, 20]
+         ↑
+    sweep line moves →
+
+At time 0:  1 meeting active
+At time 5:  2 meetings active  ← max
+At time 10: 1 meeting active
+At time 15: 2 meetings active  ← max
+At time 20: 1 meeting active
+At time 30: 0 meetings active
+```
+
+**The reduction:** A problem over intervals (2D: start and end) becomes a problem
+over events (1D: sorted points). Each interval generates two events. Processing
+events in sorted order gives the answer in one pass.
+
+**Where the sweep line appears:**
+- Maximum overlap count (this problem)
+- Rectangle union area (sweep horizontally, track vertical coverage)
+- Line segment intersections (sweep horizontally, track active segments)
+- Skyline problem (sweep over building edges, track max height)
+- Closest pair of points (sweep with a balanced BST of candidates)
+
 ## Approach 1: Sweep Line (Event-Based)
 
 ### Why It Works
@@ -39,6 +74,26 @@ Answer: 2 rooms
 ```
 
 ## Approach 2: Two Sorted Arrays
+
+### Why Sorting Starts and Ends Independently Is Valid
+
+This seems counterintuitive: each start belongs to a specific meeting's end, yet
+we sort them separately, breaking the pairing. Why does this give the correct count?
+
+The key insight: we are counting HOW MANY rooms are in use, not tracking WHICH
+meeting is in WHICH room. The number of active meetings at any time t is:
+
+```
+active(t) = (number of meetings started by t) - (number of meetings ended by t)
+```
+
+This count depends only on the **multiset** of start times and the **multiset** of
+end times, not on which start is paired with which end. Sorting them separately
+doesn't change these multisets.
+
+The two-pointer scan simulates this count: for each start, check whether a room
+has freed up (an end has occurred before this start). If yes, reuse it (advance
+the end pointer). If no, allocate a new room.
 
 Sort starts and ends separately:
 

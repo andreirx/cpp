@@ -4,6 +4,56 @@
 
 Find the minimum time `t` such that a path exists from (0,0) to (n-1,n-1) using only cells with elevation <= t. This is equivalent to minimizing the maximum cell value on any path.
 
+## Modeling the Grid as a Graph
+
+The grid is an implicit graph. Before any algorithm applies, you must define three things:
+
+**Nodes**: Each cell (r, c) is a node. An NxN grid has N^2 nodes.
+
+**Edges**: Each cell connects to its 4-directional neighbors (up/down/left/right). Same
+adjacency structure as any grid graph.
+
+**Edge weights — and this is where this problem diverges from Problem 81**: The cost lives
+on **nodes**, not edges. Each cell has an elevation `grid[r][c]`. You can only be in a
+cell at time t if `t >= grid[r][c]`. The "cost" of a path is the maximum cell value along
+it — the time you must wait before the water level is high enough for every cell on the
+path.
+
+When you need to express this as edge weights for Dijkstra or Kruskal's, the edge weight
+between adjacent cells a and b becomes:
+```
+weight(a, b) = max(grid[a], grid[b])
+```
+Because to traverse the edge, you must be present in both cells, so you need time >= both
+elevations.
+
+**Initial cost at source**: `grid[0][0]`, not 0. You must wait for the water level to
+reach the starting cell before you can begin.
+
+**Contrast with Problem 81 (Path with Minimum Effort)**:
+
+| Aspect | Problem 81 (Min Effort) | Problem 82 (Swim) |
+|---|---|---|
+| Cost lives on | Edges (transitions) | Nodes (cells) |
+| Edge weight | `\|heights[a] - heights[b]\|` | `max(grid[a], grid[b])` |
+| What matters | Difference between neighbors | Absolute elevation |
+| dist at source | 0 (no transition yet) | grid[0][0] (must wait for source) |
+| Example | height 1000 next to 1001 = cost 1 | elevation 1000 = must wait until t=1000 |
+
+Both are minimax on a grid graph. Same graph structure, same 4-directional adjacency,
+same Dijkstra skeleton. The difference is entirely in what the weights represent and where
+they come from.
+
+This modeling step also determines how each algorithm variant works:
+- **Dijkstra**: Generates edges on the fly during relaxation. newMax = max(currentMax,
+  grid[nr][nc]).
+- **Binary search + BFS**: At threshold t, a cell is passable if grid[r][c] <= t. No
+  explicit edge weights needed — edges simply exist or don't.
+- **Union-Find / Kruskal's variant**: Sort **cells** by elevation (not edges). Add cells
+  one by one in elevation order. When a cell is added, connect it via Union-Find to any
+  already-added neighbors. Stop when source and destination are connected. The last cell's
+  elevation is the answer.
+
 ## Approach 1: Binary Search + BFS
 
 Use binary search on the answer `t`. For each candidate `t`, use BFS to check if a valid path exists.

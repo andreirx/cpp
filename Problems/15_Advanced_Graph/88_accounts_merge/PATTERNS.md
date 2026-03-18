@@ -60,12 +60,25 @@ for (int i = 2; i < account.size(); i++) {
 This creates a star structure: first email is hub.
 Any email in account can reach any other via first email.
 
+## How Transitive Merging Works
+
+If account A shares an email with B, and B shares an email with C, all three accounts
+are the same person — even though A and C share nothing directly.
+
+Union-Find handles this through find(). After unioning A's emails with B's, and B's with
+C's, find() on any email from A, B, or C returns the same root. The transitive closure
+(A~B and B~C implies A~C) is computed incrementally by the chain of parent pointers.
+
+No explicit graph traversal needed. No DFS. The find() path compression collapses the
+chains so all connected emails point to the same root.
+
 ## Why Union-Find Over DFS
 
 Both work, but Union-Find is cleaner here:
 - Emails naturally pair up (same account = connected)
 - Don't need full adjacency list
 - Incremental union as we process accounts
+- Transitive merging is automatic (see above)
 
 DFS approach would require:
 - Build graph of email connections first

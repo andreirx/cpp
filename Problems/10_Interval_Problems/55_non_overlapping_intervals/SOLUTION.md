@@ -82,12 +82,47 @@ int eraseOverlapIntervals(vector<vector<int>>& intervals) {
 
 ## Why Greedy Works
 
-**Proof by exchange argument:**
-Suppose optimal solution O keeps interval A but our greedy G keeps B (where B ends earlier).
-- B ends no later than A
-- Any interval compatible with A is also compatible with B
-- Replacing A with B in O gives valid solution
-- Therefore greedy is optimal
+### What is an Exchange Argument?
+
+An exchange argument is a standard proof technique for greedy algorithms. The structure:
+
+1. **Assume** an optimal solution O exists that differs from the greedy solution G
+2. **Identify** a specific point of difference: a choice in O that differs from G
+3. **Exchange** that choice with the greedy choice, and show the solution does not
+   get worse
+4. **Repeat** until O is transformed into G
+5. **Conclude** G is at least as good as O, therefore G is optimal
+
+The name comes from step 3: you "exchange" one element at a time. This is one of
+two standard greedy correctness proofs (the other is "greedy stays ahead," which
+shows the greedy solution is at least as good as any alternative after each step).
+
+### The Exchange Argument for This Problem
+
+**Claim:** Sorting by end time and greedily keeping non-overlapping intervals
+maximizes the number of intervals kept.
+
+**Proof:**
+
+Let G = greedy solution, O = any optimal solution. Both select non-overlapping
+subsets. Suppose G and O first differ at position i: G keeps interval g_i, O keeps
+interval o_i.
+
+Since G sorts by end time and selects greedily, g_i has the earliest end time among
+all intervals compatible with the previous selections. Therefore:
+
+```
+g_i.end ≤ o_i.end
+```
+
+Now replace o_i with g_i in O. This is valid because:
+- g_i is compatible with everything before position i (same selections up to i)
+- g_i.end ≤ o_i.end, so any interval after o_i that was compatible with o_i is
+  also compatible with g_i (g_i leaves MORE room, not less)
+
+The modified O has the same size and is still valid. Repeat for every point of
+difference. After all exchanges, O = G. Since O was optimal and we never reduced
+its size, G is also optimal.
 
 ## Edge Cases
 

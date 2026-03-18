@@ -14,6 +14,93 @@ Position n-1: 1 choice
 Total: n * (n-1) * (n-2) * ... * 1 = n!
 ```
 
+## What is Backtracking?
+
+Backtracking is DFS on an **implicit graph**. The graph is a **decision tree** — a tree where:
+
+- Each **node** represents a partial solution (the choices made so far)
+- Each **edge** represents making one additional choice
+- Each **leaf** represents either a complete solution or a dead end
+
+The tree is "implicit" because it is never built in memory. The recursion stack IS the path
+from root to current node. When we return from a recursive call, we move back up the tree —
+this is the "backtracking" step.
+
+### The Choose-Explore-Unchoose Pattern
+
+Every backtracking algorithm has the same three-phase structure:
+
+```
+1. CHOOSE:    Make a decision (add element, place queen, pick letter)
+2. EXPLORE:   Recurse to make the next decision
+3. UNCHOOSE:  Undo the decision (restore state to what it was before)
+```
+
+Why "unchoose"? Because after exploring all subtrees rooted at our choice, we need to try
+different choices from the same parent state. If we don't undo, the state is contaminated by
+the previous exploration.
+
+```cpp
+// The universal backtracking pattern:
+for (each possible choice c) {
+    make_choice(c);           // Modify state
+    backtrack(next_state);    // Explore subtree
+    undo_choice(c);           // Restore state
+}
+```
+
+This pattern appears in every problem in this category:
+- Permutations: `used[i] = true` / `used[i] = false`
+- Subsets: `push_back(nums[i])` / `pop_back()`
+- N-Queens: `placeQueen(row, col)` / `removeQueen(row, col)`
+- Word Search: `board[r][c] = '#'` / `board[r][c] = temp`
+
+### Why This is Exhaustive
+
+The decision tree has finite depth (bounded by problem size) and finite branching (bounded by
+number of choices per step). DFS visits every node in a finite tree. Therefore, backtracking
+visits every possible combination of decisions.
+
+The traversal is exhaustive because:
+1. At each node, the loop iterates over ALL valid choices
+2. Each choice leads to a recursive call that explores the entire subtree below it
+3. After exploring, the choice is undone, and the next choice is tried
+4. No valid path is skipped
+
+### Pruning: Skipping Invalid Subtrees
+
+Raw backtracking explores every path. **Pruning** cuts off entire subtrees by checking
+constraints before recursing:
+
+```cpp
+for (each possible choice c) {
+    if (!is_valid(c)) continue;    // PRUNE: skip this entire subtree
+    make_choice(c);
+    backtrack(next_state);
+    undo_choice(c);
+}
+```
+
+Pruning does not change correctness — it only skips subtrees that would never produce valid
+solutions. The earlier you prune, the more branches you eliminate:
+- N-Queens (problem 96): prunes via column/diagonal conflict checks
+- Combination Sum (problem 93): prunes via sorted candidates exceeding remaining target
+- Permutations II (problem 90): prunes via duplicate detection
+
+### Backtracking vs DFS on Explicit Graphs
+
+They are the same algorithm applied to different graph types:
+
+| Aspect | DFS (explicit graph) | Backtracking (implicit tree) |
+|---|---|---|
+| Graph | Built in memory (adjacency list) | Never built; defined by choices |
+| Visited tracking | Permanent (mark and never revisit) | Temporary (mark then unmark) |
+| Goal | Visit all reachable nodes | Find all valid complete solutions |
+| State management | None (graph is immutable) | Choose / unchoose at each step |
+
+Word Search (problem 97) bridges both: backtracking on a physical grid (explicit structure)
+with implicit path decisions (implicit tree of letter sequences).
+
 ## Approach: Backtracking with Used Array
 
 ### Why It Works

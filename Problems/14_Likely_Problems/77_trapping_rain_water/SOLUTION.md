@@ -10,6 +10,61 @@ Water at each position is bounded by the minimum of:
 water[i] = max(0, min(maxLeft[i], maxRight[i]) - height[i])
 ```
 
+## Why This Formula Works (Physical Reasoning)
+
+Imagine pouring water over the bars. At each position i, water rises until it spills
+over one of the sides. The water level is determined by the **shorter** of the two
+tallest walls — one on each side.
+
+- If the tallest wall on the left is 5 and on the right is 3, water at position i can't
+  be higher than 3 (it would spill over the right wall).
+- If the bar at position i has height 1, then water depth at i = 3 - 1 = 2.
+- If the bar at position i has height 4 (taller than the shorter wall), no water
+  accumulates: min(5, 3) - 4 = -1, clamped to 0.
+
+This per-position formula is the foundation. All four approaches below compute the same
+values — they differ only in HOW they determine maxLeft and maxRight efficiently.
+
+## How the Two-Pointer Invariant Works
+
+The two-pointer approach (Approach 3 below) is the hardest to prove correct. The key
+insight:
+
+**You only need to know the boundary on ONE side to compute water at a position — as long
+as you know the OTHER side is at least as tall.**
+
+When `height[left] < height[right]`:
+- We KNOW there exists a bar of height >= height[right] to the right of left
+- So the water level at position `left` is limited by maxLeft, not the right side
+- We don't need to know the exact maxRight — we know it's >= height[right] >= maxLeft
+- Therefore: `water[left] = maxLeft - height[left]` (if positive)
+
+This is why we always process from the side with the SHORTER bar: we can guarantee the
+other side won't be the bottleneck.
+
+**Invariant maintained throughout**: The unprocessed side always has a bar at least as
+tall as the current max on the processed side.
+
+## What is a Monotonic Stack (for Approach 4)
+
+A monotonic stack is a stack where elements are maintained in strictly increasing or
+decreasing order. When a new element violates the ordering, elements are popped until the
+invariant is restored.
+
+For this problem, we maintain a **decreasing** stack of bar heights (by index). When we
+encounter a bar taller than the stack top:
+- The stack top is the **bottom of a pool**
+- The new stack top (after popping) is the **left wall**
+- The current bar is the **right wall**
+- We can compute the water trapped in this horizontal layer
+
+The stack approach computes water **layer by layer horizontally**, while the other
+approaches compute water **column by column vertically**. Both arrive at the same total.
+
+Why decreasing order? Because water forms pools in valleys. A valley is a dip between
+two taller bars. By maintaining decreasing order, each pop reveals a valley floor with
+walls on both sides.
+
 ## Approach 1: Brute Force (For Understanding)
 
 For each position, scan left and right to find boundaries.

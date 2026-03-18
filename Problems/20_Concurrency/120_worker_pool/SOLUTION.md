@@ -37,6 +37,42 @@ Workers need to sleep efficiently when queue is empty. Condition variable lets t
 
 ### Returning Results with Future/Promise
 
+**What is a Future/Promise?**
+
+A future/promise pair is a one-shot communication channel between threads:
+
+- **Promise**: The write end. One thread calls `promise.set_value(x)` to publish a result.
+- **Future**: The read end. Another thread calls `future.get()` to retrieve the result.
+  If the value isn't ready yet, `get()` blocks until it is.
+
+Under the hood, they share a **synchronization state** — a heap-allocated object containing:
+1. Storage for the value (or exception)
+2. A flag indicating whether the value has been set
+3. A mutex + condition variable (or similar) for blocking `get()` until the value is ready
+
+```
+Thread A (submitter):              Thread B (worker):
+    auto future = submit(task);        // receives task + shared promise
+    // ... do other work ...           result = task();
+    int x = future.get();             promise.set_value(result);
+    // blocks if B hasn't              // wakes A if blocked
+    // finished yet
+```
+
+**Why shared_ptr for the promise?**
+
+The promise must outlive both the submit() call (which returns immediately) and the task
+execution (which happens later on a worker thread). Using `std::make_shared<std::promise>`
+ensures the promise lives as long as either the future or the lambda holds a reference.
+
+**Why std::function<void()> for tasks?**
+
+The task queue needs a single type. But submitted tasks can return anything (int, string,
+void, etc.). Wrapping each task in a `std::function<void()>` **type-erases** the return
+type — the actual return value is communicated through the promise, not through the
+function's return. The queue only sees `void()` callables, regardless of the original
+task's signature.
+
 ```cpp
 template<typename F>
 auto submit(F&& f) -> std::future<decltype(f())> {

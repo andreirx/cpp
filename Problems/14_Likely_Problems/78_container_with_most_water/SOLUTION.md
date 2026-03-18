@@ -9,6 +9,42 @@ area(i, j) = (j - i) * min(height[i], height[j])
 
 To maximize: want both large width AND large minimum height.
 
+## Why the Two-Pointer Greedy is Correct (Formal Proof)
+
+The two-pointer approach starts at maximum width (left=0, right=n-1) and moves the
+shorter line inward. The claim: this never skips the optimal pair.
+
+### The Elimination Argument
+
+Suppose `height[left] < height[right]`. We claim: **no pair (left, j) with j < right can
+beat the current pair (left, right).**
+
+For any j with left < j < right:
+```
+area(left, j) = (j - left) * min(height[left], height[j])
+```
+
+Two cases:
+- If height[j] >= height[left]: `min(height[left], height[j]) = height[left]`, and
+  `j - left < right - left`. So area(left, j) < area(left, right).
+- If height[j] < height[left]: `min(height[left], height[j]) < height[left]`, and
+  width is also smaller. So area(left, j) < area(left, right).
+
+In BOTH cases, every pair involving `left` with a narrower right boundary is strictly
+worse than (left, right). So we can safely discard `left` and move to `left+1`.
+
+Symmetric argument applies when `height[right] <= height[left]`.
+
+### What This Proves
+
+At each step, we eliminate exactly one line from consideration. The eliminated line
+cannot participate in any pair better than the one we just computed. After n-1 steps,
+we've considered enough to guarantee finding the optimal.
+
+This is NOT "we always move toward the optimum." It's "we never skip the optimum." The
+distinction matters: the algorithm may compute many suboptimal areas before finding the
+best. It just guarantees the best isn't among the discarded pairs.
+
 ## Approach 1: Brute Force (For Understanding)
 
 Check all pairs of lines.

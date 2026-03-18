@@ -132,22 +132,74 @@ Actually O(C) because we process each character once when building edges.
    - E <= pairs of adjacent words <= words.length
    - Total: O(C + V + E) = O(C) since V <= 26 and E < words.length
 
-## Topological Sort Variants
+## Topological Sort: The Two Algorithms
 
-### Kahn's Algorithm (BFS)
-```cpp
-// Add all nodes with indegree 0 to queue
-// Process queue, decrementing indegrees
-// Cycle if not all nodes processed
+Topological sort produces a linear ordering of a DAG's vertices such that for every edge
+u -> v, u appears before v. Both algorithms achieve this. They differ in mechanics, cycle
+detection, and what they make easy.
+
+### Kahn's Algorithm (BFS) — Peel the Onion
+
+Invariant: a node with in-degree 0 has no unsatisfied constraints and can be placed next.
+
+```
+Compute in-degrees for all nodes
+Queue <- all nodes with in-degree 0
+
+While queue not empty:
+    node = queue.pop()
+    result.append(node)
+    For each neighbor of node:
+        neighbor.in_degree--
+        If neighbor.in_degree == 0:
+            queue.push(neighbor)
+
+Cycle? result.size() < total_nodes
 ```
 
-### DFS with Stack
-```cpp
-// DFS from each unvisited node
-// Push to stack after all descendants visited
-// Stack order (reversed) is topological order
-// Cycle if back edge found (node in current path)
+Why cycle detection is free: nodes in a cycle always have in-degree >= 1 (each has a
+predecessor in the cycle). They never enter the queue. The deficit in result size is the
+cycle evidence.
+
+Strength: gives "layers" — all nodes at the same depth are processed together. Useful
+when you need the concept of parallel execution order.
+
+### DFS — Reverse Postorder
+
+Invariant: a node's DFS finishes only after all its reachable descendants have finished.
+Reversing the finish order puts ancestors before descendants — which is the topological
+order.
+
 ```
+For each unvisited node:
+    DFS(node)
+
+DFS(node):
+    mark GRAY (visiting)
+    For each neighbor:
+        if GRAY: CYCLE (back edge to ancestor)
+        if WHITE: DFS(neighbor)
+    mark BLACK (done)
+    result.prepend(node)    // reverse postorder
+```
+
+Why three colors:
+- WHITE (unvisited): not yet reached
+- GRAY (in current recursion stack): started but not finished
+- BLACK (fully processed): all descendants done
+
+A back edge (reaching a GRAY node) means the current path loops back to an ancestor.
+That's a cycle.
+
+### Choosing Between Them
+
+| | Kahn's | DFS |
+|---|---|---|
+| Cycle detection | Free (count output) | Explicit (3-color) |
+| Output direction | Forward (append) | Backward (prepend/reverse) |
+| Parallelism | Nodes at same level are independent | Sequential |
+| Natural fit | This problem (peel constraints) | Course Schedule II, path problems |
+| Interview default | Safer — less error-prone cycle logic | Shorter code if no cycle concern |
 
 ## C++11 Specific Notes
 

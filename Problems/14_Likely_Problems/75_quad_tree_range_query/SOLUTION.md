@@ -4,6 +4,52 @@
 
 Divide 2D space recursively into quadrants. Each internal node has 4 children (NW, NE, SW, SE). Leaves store actual points. For queries, skip entire quadrants that don't intersect the query rectangle.
 
+## Why Recursive Spatial Decomposition Works
+
+### The Pruning Invariant
+
+Every quad-tree node owns a rectangular region. Every point stored in that node's subtree
+lies within that region. This is the spatial containment invariant.
+
+Consequence: if a query rectangle does NOT intersect a node's region, then NO point in
+that node's entire subtree can be inside the query rectangle. We can skip the entire
+subtree — potentially millions of points — with a single rectangle intersection test.
+
+This is the same principle behind binary search (skip half the array because the target
+can't be there), extended to 2D. Binary search eliminates half the data per step.
+Quad-tree eliminates up to 3/4 per step (3 of 4 quadrants).
+
+### Why O(log n) Average Query Depth
+
+Each subdivision halves both dimensions. After d subdivisions, each leaf region has area
+= (total area) / 4^d. For n uniformly distributed points:
+- The tree has depth O(log_4 n) = O(log n)
+- Each query rectangle intersects O(1) nodes at each depth level (for small queries)
+- Total nodes visited: O(log n)
+
+The "+k" in O(log n + k) comes from reporting: once we reach leaves, we must enumerate
+the k matching points.
+
+### The Degenerate Case: O(n)
+
+If all points cluster in the same tiny region, the tree becomes a linked list of
+subdivisions. Every query touching that region visits all nodes. This is why:
+- Production quad-trees enforce a maximum depth
+- Some implementations use a minimum region size (stop subdividing below a threshold)
+- Alternatives like R-trees handle non-uniform distributions better
+
+### Quad-Tree vs Binary Search vs Grid
+
+| Structure | Dimension | Pruning per step | Best for |
+|---|---|---|---|
+| Binary search | 1D | Eliminate 1/2 | Sorted arrays |
+| BST / balanced tree | 1D | Eliminate 1/2 | Dynamic sorted data |
+| Quad-tree | 2D | Eliminate up to 3/4 | 2D point queries |
+| Octree | 3D | Eliminate up to 7/8 | 3D spatial queries |
+| K-D tree | kD | Eliminate 1/2 per dimension | Higher dimensions |
+
+The pattern: recursive decomposition + containment invariant = logarithmic pruning.
+
 ## Data Structures
 
 ```cpp

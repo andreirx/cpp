@@ -9,6 +9,32 @@ Every palindrome has either:
 
 There are 2n-1 possible centers: n single-char centers + (n-1) between-char centers.
 
+### Why 2n-1 Centers Covers All Palindromes
+
+Every palindrome has exactly one center. The center is:
+- For odd-length palindromes: the middle character (e.g., "abcba" → 'c' at index 2)
+- For even-length palindromes: the gap between the two middle characters (e.g., "abba" →
+  gap between indices 1 and 2)
+
+**Proof that no palindrome is missed:**
+
+A palindrome of length L starting at index i occupies positions i through i+L-1.
+- If L is odd, the center is at position i + (L-1)/2 — one of the n character positions.
+- If L is even, the center is the gap after position i + L/2 - 1 — one of the n-1 gaps.
+
+Since every palindrome falls into exactly one of these two cases, and there are n + (n-1)
+= 2n-1 possible centers, iterating over all centers and expanding guarantees we find every
+palindrome in the string.
+
+**Why expanding from the center is correct:**
+
+If s[i..j] is a palindrome, then s[i] == s[j] and s[i+1..j-1] is also a palindrome. This
+means every palindrome can be grown from its center by repeatedly checking that the outer
+characters match. When they stop matching, we've found the maximal palindrome at that center.
+
+This is the contrapositive of: if s[i] != s[j], then no palindrome centered here extends
+past positions i and j. So we stop immediately — no valid extension was missed.
+
 ## Approach 1: Expand Around Center
 
 For each possible center, expand outward while the characters match.

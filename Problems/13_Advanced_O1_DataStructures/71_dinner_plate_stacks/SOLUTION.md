@@ -4,6 +4,67 @@
 
 Track **leftmost non-full stack** with a min-heap. Track **rightmost non-empty stack** by removing trailing empty stacks.
 
+## What is a Binary Heap?
+
+A binary heap is a complete binary tree stored in a flat array where every parent
+is smaller (min-heap) or larger (max-heap) than its children. The key property:
+the minimum (or maximum) element is always at index 0.
+
+**Array representation — no pointers needed:**
+
+```
+Tree view:           Array view:
+       2             [2, 5, 3, 8, 7, 6]
+      / \             0  1  2  3  4  5
+     5   3
+    / \ /
+   8  7 6
+
+Parent of index i:     (i - 1) / 2
+Left child of i:       2*i + 1
+Right child of i:      2*i + 2
+```
+
+This works because the tree is **complete** (filled level by level, left to right).
+No gaps in the array. The parent/child formulas are pure arithmetic — no pointer
+chasing, no cache misses.
+
+**Two core operations:**
+
+**Swim (bubble up)** — after inserting at the end:
+```
+Insert 1 into [2, 5, 3, 8, 7, 6]:
+  Append: [2, 5, 3, 8, 7, 6, 1]    ← 1 at index 6
+  Parent of 6 = (6-1)/2 = 2        ← parent is 3
+  1 < 3 → swap:  [2, 5, 1, 8, 7, 6, 3]
+  Parent of 2 = (2-1)/2 = 0        ← parent is 2
+  1 < 2 → swap:  [1, 5, 2, 8, 7, 6, 3]
+  At root → done. O(log n) swaps maximum.
+```
+
+**Sink (bubble down)** — after extracting root:
+```
+Extract min from [1, 5, 2, 8, 7, 6, 3]:
+  Move last to root: [3, 5, 2, 8, 7, 6]
+  Children of 0: left=1 (val 5), right=2 (val 2)
+  Smallest child: 2 at index 2
+  3 > 2 → swap: [2, 5, 3, 8, 7, 6]
+  Children of 2: left=5 (val 6), right=none
+  3 < 6 → done. O(log n) swaps maximum.
+```
+
+**Why O(log n):** The tree has log₂(n) levels. Both swim and sink traverse at most
+one level per swap. Therefore both insert and extract-min are O(log n).
+
+**std::priority_queue in C++ is a max-heap by default.** To get a min-heap (smallest
+element on top), use `greater<int>` as the comparator:
+```cpp
+priority_queue<int, vector<int>, greater<int>> minHeap;
+```
+
+In this problem, the min-heap tracks non-full stack indices so `top()` always returns
+the **leftmost** available index.
+
 ## Data Structure Design
 
 ```cpp

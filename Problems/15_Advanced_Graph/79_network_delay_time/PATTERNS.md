@@ -66,6 +66,21 @@ int networkDelayTime(vector<vector<int>>& times, int n, int k) {
 - After Dijkstra, dist[v] = shortest time from source to v
 - Max of dist[] = time until last node receives signal
 
+## How Dijkstra's Greedy Property Works
+
+When you pop (distance, node) from the min-heap, that distance is final. Proof: any
+alternative path goes through an unvisited node with distance >= current (heap ordering),
+then adds non-negative edges. The total can only be >= current distance.
+
+Three consequences:
+1. Each node is finalized exactly once
+2. The `if (d > dist[u]) continue` check ("lazy deletion") safely skips stale heap entries
+3. The algorithm terminates after at most V pops (one per node)
+
+This greedy property is what Problems 81 and 82 modify. They replace the sum operator
+with max, and the property still holds because max is also monotone (extending a path
+never reduces the max).
+
 ## Time & Space Complexity
 
 | Aspect | Complexity | Reason |

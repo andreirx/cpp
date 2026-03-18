@@ -10,6 +10,23 @@
 3. **"Grid traversal with cost"** - 4-directional movement
 4. **"Effort = max edge weight"** - Bottleneck path problem
 
+## Grid-to-Graph Modeling (Shared with Problem 82)
+
+Both problems 81 and 82 require modeling a 2D grid as a weighted graph. The grid structure
+is identical — cells are nodes, 4-directional adjacency gives edges. The critical
+difference is **where the cost lives**:
+
+| | Problem 81 (this) | Problem 82 (Swim) |
+|---|---|---|
+| Cost on | **Edges** (transitions) | **Nodes** (cells) |
+| Edge weight | `\|heights[a] - heights[b]\|` | `max(grid[a], grid[b])` |
+| dist[source] | 0 | grid[0][0] |
+
+This is the first decision in any grid graph problem: are you paying to **move between**
+cells (edge cost) or to **be in** a cell (node cost)? Everything downstream — the
+relaxation formula, the initial distance, how Kruskal's generates its edge list — follows
+from this one modeling choice.
+
 ## Key Insight
 
 Standard Dijkstra minimizes sum of edge weights. Here we minimize the MAXIMUM edge weight. The modification:

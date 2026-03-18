@@ -6,6 +6,47 @@
 
 Why? When you burst balloon i, the neighbors of remaining balloons change. But if you think "k is the LAST balloon in interval [i,j]", then when k bursts, all other balloons in [i,j] are already gone. K's neighbors are simply the interval boundaries: arr[i-1] and arr[j+1].
 
+## What is Interval DP?
+
+Interval DP is a paradigm for problems where the answer for a range [i, j] depends on
+answers for sub-ranges. The defining characteristics:
+
+1. **State is a contiguous interval**: dp[i][j] represents the answer for elements i through j
+2. **Split point enumeration**: For each interval, try every possible way to divide it
+3. **Build small to large**: Solve length-1 intervals first, then length-2, up to full range
+4. **O(n^3) time**: Three nested loops — length, start position, split point
+
+**Why build small to large?**
+
+dp[i][j] depends on dp[i][k-1] and dp[k+1][j] for some split point k. Both sub-intervals
+are strictly shorter than [i,j]. By processing intervals in order of increasing length,
+all dependencies are satisfied when we need them.
+
+This is the same principle as bottom-up DP in general: compute smaller subproblems before
+larger ones. The "length" dimension plays the role that "index" plays in 1D DP.
+
+**Classic interval DP problems:**
+
+| Problem | dp[i][j] meaning | Split semantics |
+|---|---|---|
+| Burst Balloons | max coins bursting [i,j] | k = last balloon burst |
+| Matrix Chain Mult | min multiplications | k = where to split the chain |
+| Optimal BST | min search cost | k = root of subtree |
+| Merge Stones | min cost to merge | k = where to split |
+| Palindrome Partitioning II | min cuts for [i,j] | k = first cut position |
+
+**Why the "last element" trick works for Burst Balloons:**
+
+The standard interval DP split is "divide at k." But for Burst Balloons, the forward
+division ("burst k first") creates a problem: after bursting k, the neighbors of remaining
+balloons change. The remaining elements are no longer a contiguous interval — they're a
+set with a gap.
+
+The reverse approach ("k is the LAST balloon burst") fixes this. When k is last, all other
+balloons in [i,j] are already gone. K's neighbors are the interval boundaries arr[i-1] and
+arr[j+1], which are stable regardless of burst order. The sub-intervals [i,k-1] and
+[k+1,j] are independent and contiguous.
+
 ## State Definition
 
 `dp[i][j]` = maximum coins from bursting all balloons in interval [i, j] inclusive.

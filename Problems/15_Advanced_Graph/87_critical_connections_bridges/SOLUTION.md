@@ -8,21 +8,93 @@ A bridge is an edge that, when removed, increases the number of connected compon
 
 Find all edges in an undirected graph whose removal disconnects the graph.
 
+## The DFS Tree: Foundation of Tarjan's Algorithm
+
+### What is a DFS Tree?
+
+When DFS explores a graph, the edges it uses to **discover new nodes** form a tree — the
+DFS tree. This tree is a spanning tree of the graph (touches every vertex, has V-1 edges).
+
+```
+Original graph:             DFS tree (starting at 0):
+  0 -- 1 -- 3                 0
+  |    |                      |
+  +----2                      1
+                             / \
+                            2   3
+
+Tree edges: 0-1, 1-2, 1-3   (used to discover new nodes)
+Back edge:  2-0              (connects to already-visited ancestor)
+```
+
+The tree edges are the "skeleton" of the DFS traversal. Every other edge in the original
+graph connects a node to one of its ancestors in the DFS tree — these are **back edges**.
+
+### Edge Classification in Undirected Graphs
+
+When DFS at node u examines an edge to node v:
+
+- **Tree edge**: v is unvisited. DFS follows this edge to discover v. This edge becomes
+  part of the DFS tree.
+- **Back edge**: v is already visited and v is not u's parent in the DFS tree. This edge
+  "reaches back" to an ancestor, creating an alternate path between its endpoints.
+
+In undirected graphs, these are the only two types. (Forward edges and cross edges only
+appear in directed graphs — in an undirected graph, DFS always discovers descendants
+before siblings, so these cases can't arise.)
+
+### Why Back Edges Are the Key to Bridge Detection
+
+A back edge provides a **redundant path**. If node v has a descendant with a back edge
+reaching up to u's ancestor, then the tree edge (u, v) is NOT a bridge — even if you
+remove it, v's subtree can still reach the rest of the graph via the back edge.
+
+A bridge exists precisely when a subtree has **no back edge reaching above its connection
+point to the rest of the tree**.
+
 ## Key Definitions
 
 ### Discovery Time (disc[u])
-The timestamp when node u is first visited in DFS.
+
+The timestamp when node u is first visited in DFS. Assigned sequentially: the first node
+visited gets disc=0, the next gets disc=1, etc.
+
+disc[u] tells you **when** u was discovered. Nodes discovered earlier are "higher" in the
+DFS tree (closer to the root).
 
 ### Low-Link Value (low[u])
-The minimum discovery time reachable from u's DFS subtree, including:
-1. u itself: disc[u]
-2. Back edges from u: disc[v] for visited v (v != parent)
-3. Descendants' low values: low[v] for tree edges
+
+The earliest discovery time reachable from u's subtree via any combination of tree edges
+and back edges. low[u] answers: **"How high up the DFS tree can u or any of u's
+descendants reach?"**
+
+low[u] = min of:
+1. disc[u] itself
+2. disc[v] for all back edges (u, v) — u can directly reach ancestor v
+3. low[v] for all tree edges (u, v) — u's child v might reach even higher
 
 ### Bridge Condition
+
 Edge (u, v) is a bridge if and only if: **low[v] > disc[u]**
 
-This means v's subtree cannot reach u or any ancestor of u without using the edge (u,v).
+- low[v] > disc[u] means: v's subtree (including all back edges from descendants) cannot
+  reach u or anything discovered before u. The ONLY connection from v's subtree to the
+  rest of the graph is through edge (u, v). Removing it disconnects v's subtree. **Bridge.**
+- low[v] <= disc[u] means: v's subtree has a back edge reaching u or higher. There's an
+  alternate path. **Not a bridge.**
+
+### Why disc[v] (Not low[v]) for Back Edge Updates
+
+```cpp
+// For back edge u -> v (v is visited ancestor, v != parent):
+low[u] = min(low[u], disc[v]);   // CORRECT
+low[u] = min(low[u], low[v]);    // WRONG in some cases
+```
+
+A back edge proves u can reach v directly, so we use disc[v]. We do NOT transitively
+assume u can reach everything v can reach — that would propagate reachability through
+bridges that shouldn't be counted as alternate paths. Using low[v] can cause false
+negatives in bridge detection on certain graph structures.
 
 ## Algorithm Walkthrough
 

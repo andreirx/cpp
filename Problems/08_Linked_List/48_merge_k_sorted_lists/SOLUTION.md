@@ -77,7 +77,23 @@ for (auto list : lists) {
 return result;
 ```
 
-**Time: O(kN)** - inefficient because early elements merged repeatedly.
+**Time: O(kN)** - inefficient because early elements are merged repeatedly.
+
+**Why O(kN):** Each merge produces a list that grows. With k lists of average
+length n, and N = kn total nodes:
+
+```
+Merge 1: lists[0] + lists[1]  → process n + n = 2n nodes
+Merge 2: result + lists[2]    → process 2n + n = 3n nodes
+Merge 3: result + lists[3]    → process 3n + n = 4n nodes
+...
+Merge k-1: result + lists[k-1] → process (k-1)n + n = kn nodes
+
+Total = 2n + 3n + 4n + ... + kn = n × (2 + 3 + ... + k) ≈ k²n/2 = O(kN)
+```
+
+The problem: the result list keeps getting longer, and each merge re-scans it.
+Divide-and-conquer avoids this by always merging lists of similar size.
 
 ## Comparison
 

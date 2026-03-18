@@ -4,6 +4,71 @@
 
 Run Dijkstra from the source node to compute shortest paths to ALL nodes. The answer is the maximum of these shortest paths (time until the last node receives the signal). If any node is unreachable, return -1.
 
+## How Dijkstra Works Under the Hood
+
+This is the foundational algorithm. Problems 81 (minimax) and 82 (swim in rising water)
+modify it. Understanding why it works here is prerequisite to understanding those
+modifications.
+
+### The Greedy Property
+
+Dijkstra's central claim: **when you pop a node from the min-heap, its distance is
+final. No future path can improve it.**
+
+Why? All edge weights are non-negative. Any alternative path to this node must go through
+at least one unvisited node. That unvisited node's tentative distance is >= the current
+node's distance (because we pop in order of increasing distance). Adding more
+non-negative edges from that unvisited node to reach our node can only increase the total.
+So the current distance is already optimal.
+
+This is why Dijkstra **requires non-negative edge weights**. If a negative edge existed,
+an unvisited node with a larger tentative distance could provide a cheaper path through
+the negative edge. The greedy commitment would be wrong.
+
+### The Priority Queue as Frontier Tracker
+
+The min-heap contains `(distance, node)` entries — tentative shortest paths we've
+discovered but not yet finalized. It acts as a frontier between finalized and unfinalized
+nodes.
+
+When we pop the minimum entry:
+1. That distance is finalized (greedy property above)
+2. We "relax" all outgoing edges — checking if we can improve neighbors
+3. Improved neighbors get pushed to the heap as new frontier entries
+
+### Relaxation
+
+Relaxation is the core operation:
+```
+if (dist[u] + weight(u,v) < dist[v]):
+    dist[v] = dist[u] + weight(u,v)
+    push (dist[v], v) to heap
+```
+
+"Can I reach v cheaper by going through u?" If yes, update and add to frontier.
+
+Standard Dijkstra uses **sum** for accumulation. This is the single point of variation
+across Dijkstra-family problems:
+- Problem 79 (this): `dist[v] = dist[u] + weight(u,v)` — sum of edges
+- Problem 81: `dist[v] = max(dist[u], weight(u,v))` — max of edges (minimax)
+- Problem 82: `dist[v] = max(dist[u], grid[v])` — max of node values
+
+The heap, the pop-and-finalize loop, and the skip check are identical across all three.
+
+### Lazy Deletion: The Skip Check
+
+```cpp
+if (d > dist[u]) continue;  // Skip stale entry
+```
+
+The heap may contain stale entries for a node whose distance was already improved by a
+later push. Rather than doing an expensive decrease-key operation (O(log n) to find and
+update the entry in the heap), we simply push a new entry and skip the old one when we
+pop it. This is "lazy deletion."
+
+How to identify a stale entry: when we pop `(d, u)`, if `d > dist[u]`, then we already
+found a better path to u and finalized it. This entry is outdated. Skip it.
+
 ## Algorithm Steps
 
 ```

@@ -13,8 +13,41 @@ Given groups of emails (accounts), merge groups that share common emails. Return
 ### Why Union-Find?
 
 - Natural fit: "same account if common email" = connectivity
-- Efficient: O(alpha(n)) per union/find
+- Efficient: O(alpha(n)) per union/find (see Problem 85 for full Union-Find internals)
 - Handles transitive merging automatically
+
+### How Transitive Merging Works
+
+The hardest part of this problem conceptually: if account A shares email X with account B,
+and account B shares email Y with account C, then ALL three accounts belong to the same
+person — even though A and C share no email directly.
+
+Union-Find handles this automatically through find(). After:
+```
+union(emailX, emailY)   // A and B share emailX, B has emailY
+union(emailY, emailZ)   // B and C share emailY, C has emailZ
+```
+
+find(emailX) and find(emailZ) now return the same root. The path goes:
+emailX -> root <- emailY -> root <- emailZ. Union-Find compressed these chains so that
+all three emails point to the same root, even though we never explicitly stated that
+emailX and emailZ are connected.
+
+This is the transitive closure property: if A~B and B~C, then A~C. Union-Find computes
+this closure incrementally and efficiently, without building an explicit graph or running
+DFS.
+
+### Connection to Other Union-Find Problems
+
+| Problem | What Union-Find tracks | Keys |
+|---|---|---|
+| 85 (Connected Components) | Component count | Integer node IDs |
+| 86 (Redundant Connection) | Cycle detection | Integer node IDs (1-indexed) |
+| This (88) | Account merging | String emails mapped to integer IDs |
+| 121 (Min Cost Connect Points) | MST construction (Kruskal's) | Integer point indices |
+
+The Union-Find data structure is identical across all four. The only difference is what
+the integer IDs represent and what you extract after the unions are done.
 
 ### Challenge: String Keys
 

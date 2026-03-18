@@ -4,6 +4,51 @@
 
 **Delta Storage Pattern**: Don't copy entire array on each snapshot. Store only changes with their snapshot IDs. Binary search to find correct version.
 
+## What is Delta Storage?
+
+Delta storage is a versioning strategy where you record **only what changed** between versions,
+rather than storing a full copy of the state at each version.
+
+**Three versioning strategies compared:**
+
+```
+Strategy 1: Full Copy (Naive)
+  snap 0: [5, 0, 0, 0, 0]    ← 5 values stored
+  snap 1: [5, 0, 0, 0, 0]    ← 5 values stored (identical!)
+  snap 2: [5, 3, 0, 0, 0]    ← 5 values stored (1 changed)
+  Total: 15 values for 3 snapshots of 5 elements
+
+Strategy 2: Delta Storage (This Problem)
+  index 0: [(snap=0, val=5)]
+  index 1: [(snap=2, val=3)]
+  index 2: [(snap=0, val=0)]
+  index 3: [(snap=0, val=0)]
+  index 4: [(snap=0, val=0)]
+  Total: 6 entries — only records when values change
+
+Strategy 3: Copy-on-Write (see below)
+  snap 0: pointer → [5, 0, 0, 0, 0]
+  snap 1: shares snap 0's data (no copy)
+  snap 2: copies only on modification
+```
+
+**Why delta storage works for this problem:**
+
+The key property is that most indices do NOT change between snapshots. If an array has
+10,000 elements but only 5 change per snapshot, full copy stores 10,000 values per snap
+while delta storage stores 5.
+
+**The reconstruction cost:** To read index `i` at snapshot `s`, you must binary search
+the history for index `i` to find the last entry with `snap_id <= s`. This is O(log K)
+where K = number of times index `i` was modified. The trade-off: cheaper writes (O(1)
+per set, O(1) per snap) at the cost of more expensive reads (O(log K) per get).
+
+**Where delta storage appears in practice:**
+- **Git**: Packfiles store deltas between similar objects rather than full copies
+- **Database WAL (Write-Ahead Log)**: Records changes, not full page copies
+- **Event Sourcing**: Stores events (deltas), reconstructs state by replaying them
+- **Undo systems**: Store operations (deltas) rather than full document snapshots
+
 ## Naive Approach (Too Slow)
 
 ```
@@ -121,11 +166,46 @@ Most indices don't change between snapshots. By storing only changes:
 
 ## Alternative: Copy-on-Write
 
-Some systems use copy-on-write (COW):
-- Snap: mark array as immutable
-- Set: if current snap is immutable, copy before modifying
+Copy-on-Write (COW) is a different versioning strategy. The idea: multiple snapshots
+**share** the same underlying data until one of them needs to modify it. Only at the
+point of modification does the system make a private copy.
 
-More complex but supports O(1) snap with O(1) get when no changes since snap.
+**How it works step by step:**
+
+```
+1. snap() → mark current data as "shared" (reference count > 1)
+2. set(i, val):
+   - If data is shared (refcount > 1):
+     a. Create private copy of the data
+     b. Decrement original's refcount
+     c. Modify the private copy
+   - If data is private (refcount == 1):
+     a. Modify directly (no copy needed)
+3. get(i, snap_id) → follow pointer to that snapshot's data, read directly O(1)
+```
+
+**Trade-off vs delta storage:**
+
+| Aspect | Delta Storage | Copy-on-Write |
+|--------|--------------|---------------|
+| snap() | O(1) | O(1) |
+| set() | O(1) | O(1) if private, O(n) if shared (copies array) |
+| get() | O(log K) binary search | O(1) direct read |
+| Space (sparse updates) | O(changes) — excellent | O(n) per modified snapshot — poor |
+| Space (dense updates) | O(changes) = O(n × snaps) | O(n) per snapshot — same |
+
+Delta storage wins when updates are sparse (few indices change per snapshot).
+COW wins when reads dominate and updates are rare after snapshot creation.
+
+**Where COW appears in practice:**
+- **Linux fork()**: Child process shares parent's memory pages; pages are copied
+  only when either process writes to them (via page fault handler + MMU)
+- **std::string in older C++ (pre-C++11)**: Some implementations shared string
+  buffers between copies, copying on modification
+- **ZFS/Btrfs filesystems**: File system snapshots share data blocks; modified
+  blocks get new copies while snapshots retain the originals
+- **Persistent data structures**: Functional programming languages use structural
+  sharing (a form of COW) for immutable collections
 
 ---
 

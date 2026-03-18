@@ -2,12 +2,49 @@
 
 ## The Core Insight
 
-XOR has magical properties:
-- `a ^ a = 0` (same numbers cancel)
-- `a ^ 0 = a` (zero is identity)
-- XOR is commutative and associative
+XOR all numbers: pairs cancel, single remains. This relies on three properties
+of XOR that follow directly from its definition.
 
-XOR all numbers: pairs cancel, single remains.
+### What is XOR?
+
+XOR (exclusive or) operates on each bit position independently. For two input bits:
+
+```
+A  B  A^B
+0  0   0
+0  1   1
+1  0   1
+1  1   0
+```
+
+Output is 1 if and only if the inputs differ. For multi-bit integers, XOR applies
+this truth table to each bit position in parallel:
+
+```
+  0110 1010   (106)
+^ 1100 0011   (195)
+= 1010 1001   (169)
+```
+
+At the hardware level, XOR is a single logic gate (2 transistors in CMOS). On x86,
+the `xor` instruction processes 32 or 64 bits in one clock cycle. `xor eax, eax` is
+the standard idiom to zero a register — faster than `mov eax, 0` because the CPU
+recognizes it as a zeroing idiom and eliminates the dependency on the old value.
+
+### Why the Properties Hold
+
+All three properties follow directly from the truth table:
+
+**Self-inverse (`a ^ a = 0`):** Every bit of `a` compared with itself — same inputs
+→ output is 0 (row 1 or row 4 of the truth table). Every bit becomes 0.
+
+**Identity (`a ^ 0 = a`):** XOR with 0 never flips: `0^0=0`, `1^0=1`. Every bit
+of `a` is preserved.
+
+**Commutative and associative:** Commutativity is visible in the truth table (swap
+A and B columns, output unchanged). Associativity can be verified by exhaustive
+check of all 8 combinations of 3 bits — both `(a^b)^c` and `a^(b^c)` produce 1
+when an odd number of inputs are 1.
 
 ## Approach: XOR All Elements
 
@@ -94,6 +131,33 @@ vector<int> singleNumber(vector<int>& nums) {
     return {a, b};
 }
 ```
+
+**Why `n & (-n)` isolates the lowest set bit:**
+
+In two's complement, `-n = ~n + 1` (flip all bits, add 1). The addition propagates
+a carry through all the trailing 1s of `~n` (which were trailing 0s of `n`):
+
+```
+n    = 01010100
+~n   = 10101011       (flip all bits)
+~n+1 = 10101100       (add 1: carry propagates through trailing 1s)
+         this is -n
+
+n & -n:
+  01010100
+& 10101100
+= 00000100            (only the lowest set bit survives)
+```
+
+Everything above the lowest set bit: `n` and `-n` have opposite bits (due to the
+flip), so AND gives 0. Everything below it: both are 0. At the lowest set bit
+itself: both are 1.
+
+**Why partitioning by this bit separates the two singles:** Since `xorAll = a ^ b`,
+any set bit in `xorAll` represents a position where `a` and `b` differ. Partitioning
+all numbers by that bit puts `a` in one group and `b` in the other. Paired numbers
+go into the same group (both copies have the same bit value), so XOR within each
+group cancels pairs and isolates the single.
 
 ### Single Number III (Appears Once, Others Three Times)
 

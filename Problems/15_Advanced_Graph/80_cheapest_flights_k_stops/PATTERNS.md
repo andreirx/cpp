@@ -46,11 +46,26 @@ int findCheapestPrice(int n, vector<vector<int>>& flights, int src, int dst, int
 }
 ```
 
-## Why Bellman-Ford?
+## How Bellman-Ford Works
 
-- After iteration i: knows shortest paths with <= i edges
-- Standard Bellman-Ford runs n-1 iterations (longest simple path)
-- Here we run K+1 iterations (at most K+1 edges = K stops)
+**Invariant**: After iteration i, dist[v] holds the shortest path to v using at most i+1
+edges.
+
+Each iteration passes over ALL edges, extending the frontier by one edge. Unlike
+Dijkstra (which is greedy and commits to nodes), Bellman-Ford makes no commitments — it
+simply propagates improvements one edge at a time.
+
+Standard Bellman-Ford runs V-1 iterations (longest simple path in V vertices = V-1
+edges). This problem truncates to K+1 iterations (K stops = K+1 edges).
+
+**Why the temp array**: Without it, an update from edge A can propagate through edge B in
+the same iteration, effectively using 2 edges in 1 iteration. The temp array enforces
+that each iteration uses ONLY distances from the previous iteration, guaranteeing exactly
+one new edge per iteration.
+
+**Why Dijkstra fails**: Dijkstra is greedy by cost. It will commit to a cheaper path that
+uses too many edges. A more expensive path with fewer stops might be the required answer.
+Bellman-Ford sidesteps this by processing paths by edge count, not by cost.
 
 ## Why Not Dijkstra?
 

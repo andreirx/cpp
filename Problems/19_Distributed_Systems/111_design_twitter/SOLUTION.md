@@ -2,7 +2,30 @@
 
 ## The Core Insight
 
-getNewsFeed is essentially "Merge K Sorted Lists" where K is the number of users being followed. Each user's tweet list is sorted by timestamp (newest first).
+getNewsFeed is essentially "Merge K Sorted Lists" where K is the number of users being
+followed. Each user's tweet list is sorted by timestamp (newest first).
+
+### What is K-Way Merge?
+
+K-way merge combines K individually sorted sequences into one sorted output. The naive
+approach concatenates all sequences and sorts (O(N log N) where N = total elements). The
+optimal approach uses a **min-heap of size K**:
+
+1. Insert the first (most recent) element from each of the K sequences into the heap
+2. Extract the top element (globally most recent) — this is the next output element
+3. Insert the next element from the same sequence that produced the extracted element
+4. Repeat until done
+
+**Why the heap gives O(N log K):** Each of the N total elements is inserted into and
+extracted from a heap of size K. Each heap operation is O(log K). Total: O(N log K).
+
+When K is much smaller than N (few users followed, many tweets), this is significantly
+better than O(N log N).
+
+**For this problem specifically:** We only need the top 10 tweets, not a full merge.
+So we can stop after extracting 10 elements from the heap — O(10 log K) = O(log K).
+The simplified approach below pushes all tweets into a single heap instead, which is
+acceptable for LeetCode constraints but not how a production system would work.
 
 ## Approach: HashMap + Min-Heap
 

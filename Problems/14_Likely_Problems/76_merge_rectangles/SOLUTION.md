@@ -6,6 +6,42 @@ Extend 1D interval algorithms to 2D:
 - **X-axis**: Sweep line (Meeting Rooms II pattern)
 - **Y-axis**: Merge intervals at each x position
 
+## What is a Sweep Line?
+
+A sweep line is a general algorithmic paradigm for solving geometric problems. The idea:
+
+**Reduce a 2D problem to a sequence of 1D problems** by sweeping a vertical line from
+left to right across the plane. At each "event" (a point where something changes), solve
+a 1D problem on the current vertical slice.
+
+The paradigm has three components:
+
+1. **Events**: Things that happen at specific x-coordinates. For rectangles:
+   - A rectangle's left edge = OPEN event (add its y-interval to the active set)
+   - A rectangle's right edge = CLOSE event (remove its y-interval)
+
+2. **Active set**: The set of objects currently intersected by the sweep line. For this
+   problem, it's the set of y-intervals from all rectangles whose left edge we've passed
+   but whose right edge we haven't.
+
+3. **Event processing**: At each x-coordinate where an event occurs, update the active
+   set and compute whatever metric you need from the current 1D slice.
+
+The power of sweep line: instead of reasoning about 2D regions directly (hard), you
+reason about 1D intervals at each vertical slice (the well-understood Merge Intervals
+problem).
+
+### Sweep Line in Other Problems
+
+| Problem | Events | Active set | 1D query |
+|---|---|---|---|
+| This (rectangle area) | Left/right edges | Y-intervals | Merged height |
+| Meeting Rooms II | Meeting start/end | Active meetings | Count |
+| Skyline Problem | Building left/right | Active heights | Max height |
+| Segment intersection | Segment endpoints | Active segments | Pairwise intersection |
+
+The framework is identical. Only the 1D query changes.
+
 ## Why This Works
 
 A 2D area can be decomposed into vertical strips. Each strip has:

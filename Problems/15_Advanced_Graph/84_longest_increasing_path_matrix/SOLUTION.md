@@ -6,7 +6,48 @@ The matrix forms an **implicit DAG** where edges go from smaller to larger value
 
 ## Problem Restatement
 
-Find the longest path in a DAG where nodes are cells and edges connect adjacent cells with strictly increasing values.
+Find the longest path in a DAG where nodes are cells and edges connect adjacent cells
+with strictly increasing values.
+
+## Why This is a DAG (and Why That Matters)
+
+### The Acyclicity Proof
+
+A cycle would require: cell A < cell B < ... < cell A. But strict inequality is
+transitive: if A < B and B < ... < A, then A < A. Contradiction. Strict inequality
+breaks cycles. The implicit graph is guaranteed to be a DAG (Directed Acyclic Graph).
+
+This is why "strictly increasing" is critical. If the problem said "non-decreasing"
+(allowing equal values), adjacent cells with the same value could form cycles, and
+DFS + memoization without a visited array would infinite-loop.
+
+### DAG Longest Path is Solvable in Linear Time
+
+Longest path in a **general graph** is NP-hard — no known polynomial algorithm. But in a
+**DAG**, it's solvable in O(V + E) by processing nodes in topological order. The DAG
+guarantee eliminates the need for exponential backtracking: each node's answer depends
+only on nodes "ahead" of it in the topological order, and there are no cycles to revisit.
+
+This is the structural insight: the "strictly increasing" constraint doesn't just simplify
+the problem — it reduces it from NP-hard to linear.
+
+### Memoization IS Topological-Order DP
+
+DFS + memoization on a DAG is mathematically equivalent to bottom-up DP in reverse
+topological order. When DFS reaches a cell with no larger neighbors, it returns 1 (base
+case). When it returns from a recursive call, it computes the DP value from already-
+computed subproblems. The call stack implicitly enforces the topological ordering —
+"smaller" cells are processed after their "larger" neighbors.
+
+The explicit topological sort (BFS) alternative makes this ordering explicit:
+1. All local maxima (out-degree 0 in the DAG = in-degree 0 when reversed) start at
+   level 1
+2. Removing them reveals the next layer
+3. Each layer adds 1 to the path length
+4. The number of layers = longest path
+
+Both approaches are O(m*n). DFS + memoization is preferred for interviews because the
+code is simpler and the recursion naturally handles the ordering.
 
 ## Approach: DFS + Memoization
 

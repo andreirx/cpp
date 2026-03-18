@@ -88,6 +88,30 @@ pop():
 
 **Total Space:** O(n) where n = number of elements
 
+## What is Amortized Analysis?
+
+Amortized analysis determines the **average cost per operation** over a worst-case sequence
+of operations. It is NOT average-case analysis (which assumes a probability distribution
+over inputs). Amortized analysis is a worst-case guarantee: for ANY sequence of n
+operations, the total cost is at most T(n), so the amortized cost per operation is T(n)/n.
+
+**Three standard methods:**
+
+1. **Aggregate analysis** (used here): Count total work across all operations, divide by n.
+2. **Accounting method**: Assign each operation a "charge." Cheap operations are overcharged
+   (credit saved). Expensive operations use saved credits. If credits never go negative,
+   the charge is a valid amortized bound.
+3. **Potential method**: Define a potential function on the data structure's state. Amortized
+   cost = actual cost + change in potential. If potential never drops below initial, the
+   amortized bound holds.
+
+**Why "amortized O(1)" is stronger than "O(1) on average":**
+
+"O(1) on average" means: if you pick a random operation, it's probably O(1), but some
+unlucky sequences might have O(n) per operation. "Amortized O(1)" means: even the WORST
+sequence of n operations costs O(n) total. No sequence can break the bound. This is a
+deterministic guarantee, not a probabilistic one.
+
 ## Amortized Analysis Proof
 
 Using aggregate analysis:

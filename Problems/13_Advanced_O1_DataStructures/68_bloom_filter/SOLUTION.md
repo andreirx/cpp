@@ -47,6 +47,68 @@ For p = 1% (0.01):
 - m ≈ 9.6n bits (about 1.2 bytes per element)
 - k ≈ 7
 
+### Why These Formulas Are Correct
+
+**Step 1: Probability a single bit is still 0.**
+
+Each hash function sets one random bit. After inserting one element with k hash
+functions, the probability a specific bit was NOT set by any single hash is:
+
+```
+P(bit not set by one hash) = 1 - 1/m
+```
+
+After inserting n elements (kn total hash operations):
+
+```
+P(bit still 0) = (1 - 1/m)^(kn)
+```
+
+Using the approximation (1 - 1/m)^m ≈ e^(-1) for large m:
+
+```
+P(bit still 0) ≈ e^(-kn/m)
+```
+
+**Step 2: False positive probability.**
+
+A false positive occurs when a non-member hashes to k positions that are ALL set
+(by coincidence, from other elements). Each of its k hash positions is set with
+probability (1 - e^(-kn/m)), so:
+
+```
+p_fp = (1 - e^(-kn/m))^k
+```
+
+**Step 3: Optimal k (number of hash functions).**
+
+Minimize p_fp with respect to k. Let f = e^(-kn/m) (fraction of zero bits).
+
+Taking ln of both sides of p_fp and differentiating with respect to k, the minimum
+occurs when f = 1/2 — exactly half the bits are set. Solving:
+
+```
+e^(-kn/m) = 1/2
+-kn/m = ln(1/2)
+k = (m/n) × ln(2)
+```
+
+**Step 4: Solving for m given target false positive rate p.**
+
+Substitute optimal k back into the false positive formula. At the optimum,
+p_fp = (1/2)^k, so:
+
+```
+p = (1/2)^k = (1/2)^((m/n) ln 2)
+ln(p) = -(m/n)(ln 2)^2
+m = -n × ln(p) / (ln 2)^2
+```
+
+**Concrete example:** For n = 1,000,000 elements and p = 1% (0.01):
+- m = -1,000,000 × ln(0.01) / (ln 2)^2 = -1,000,000 × (-4.605) / 0.480 ≈ 9,585,058 bits ≈ 1.14 MB
+- k = (9.585) × 0.693 ≈ 6.64, rounded to 7
+- Compare: storing 1 million strings would require ~50 MB in a hash set
+
 ## Hash Functions
 
 Use double hashing to generate k hash values from 2:
@@ -54,6 +116,24 @@ Use double hashing to generate k hash values from 2:
 ```cpp
 hash_i(item) = (hash1(item) + i × hash2(item)) % m
 ```
+
+### Why Two Hash Functions Suffice for k
+
+Naively, k hash functions means k independent hash implementations. Kirsch and
+Mitzenmacher (2006) proved that the linear combination `h1(x) + i × h2(x)` for
+i = 0, 1, ..., k-1 achieves the **same asymptotic false positive rate** as k
+fully independent hash functions.
+
+**Intuition:** What matters for the false positive rate is how many bits are set
+in total, not the correlation between hash positions for a single element. The
+linear combination produces positions that are sufficiently spread across the bit
+array. As long as the two base hash functions are independent and uniform, the
+derived positions behave "independently enough" for the probability analysis to hold.
+
+**The practical consequence:** Instead of implementing 7 different hash functions
+(which is error-prone and slow), compute just two hashes per element and derive
+all 7 positions arithmetically. This costs 2 hash computations + 5 additions and
+multiplications, versus 7 full hash computations.
 
 ## C++ Implementation
 

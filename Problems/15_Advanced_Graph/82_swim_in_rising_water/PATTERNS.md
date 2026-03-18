@@ -10,6 +10,28 @@
 3. **"Least time"** - Minimize maximum cell value on path
 4. **"Water rises over time"** - Monotonic property enables binary search
 
+## Grid-to-Graph Modeling (Shared with Problem 81)
+
+Both problems 81 and 82 require modeling a 2D grid as a weighted graph. The grid structure
+is identical — cells are nodes, 4-directional adjacency gives edges. The critical
+difference is **where the cost lives**:
+
+| | Problem 81 (Min Effort) | Problem 82 (this) |
+|---|---|---|
+| Cost on | **Edges** (transitions) | **Nodes** (cells) |
+| Edge weight | `\|heights[a] - heights[b]\|` | `max(grid[a], grid[b])` |
+| dist[source] | 0 | grid[0][0] |
+
+This is the first decision in any grid graph problem: are you paying to **move between**
+cells (edge cost) or to **be in** a cell (node cost)? Everything downstream — the
+relaxation formula, the initial distance, how the Kruskal's variant generates its input —
+follows from this one modeling choice.
+
+For Kruskal's specifically, the difference is structural:
+- **Problem 81**: Generate edges between adjacent cells, sort edges by weight
+- **Problem 82**: Sort **cells** by elevation, add cells one by one, connect to
+  already-added neighbors
+
 ## Key Insight
 
 The answer is the minimum `t` such that we can reach the destination using only cells with elevation <= `t`. This is equivalent to finding the path where the maximum cell elevation is minimized.

@@ -182,4 +182,23 @@ public:
 };
 ```
 
-Uses STL `list::splice` for O(1) move.
+### Why splice Instead of erase + push_front
+
+`splice` moves a list node by relinking 6 pointers — no heap allocation or
+deallocation. `erase` + `push_front` deallocates the old node and allocates a
+new one, causing unnecessary system calls and heap fragmentation.
+
+Under the hood, `splice(pos, list, it)` does:
+```
+1. Unlink 'it' from its current neighbors (4 pointer updates)
+2. Insert 'it' before 'pos' (4 pointer updates, but 2 overlap)
+Total: 6 pointer assignments, zero malloc/free
+```
+
+The iterator `it` remains valid after splice — it still points to the same node,
+which now lives at a different position in the list. This is why storing iterators
+in the map works: they never invalidate.
+
+For the complete internal mechanics of splice, memory pool optimizations, and
+thread safety escalation for LRU caches, see problem 62 (LRU Cache) in category
+13 (Advanced O(1) Data Structures).

@@ -12,27 +12,46 @@
 
 ## Key Concepts
 
+### The DFS Tree and Edge Classification
+
+When DFS explores a graph, the edges used to discover new nodes form a **DFS tree** — a
+spanning tree of the graph. Every remaining edge connects a node to an ancestor in this
+tree (a **back edge**).
+
+Back edges provide redundant paths. A bridge exists exactly when a subtree has NO back
+edge reaching above its connection point to the rest of the tree.
+
+In undirected graphs, there are only tree edges and back edges. (Forward edges and cross
+edges only appear in directed graphs.)
+
 ### Discovery Time (disc)
 ```
 Order in which nodes are first visited during DFS.
-disc[u] = timestamp when u was discovered
+disc[u] = timestamp when u was discovered.
+Earlier disc = higher in the DFS tree (closer to root).
 ```
 
 ### Low-Link Value (low)
 ```
-Lowest discovery time reachable from u's subtree.
+Earliest discovery time reachable from u's subtree.
+low[u] answers: "How high can u or any descendant reach via back edges?"
+
 low[u] = min of:
   1. disc[u] (itself)
-  2. disc[v] for all back edges (u,v)
-  3. low[v] for all tree edges (u,v)
+  2. disc[v] for all back edges (u,v)   <- use disc[v], NOT low[v]
+  3. low[v] for all tree edges (u,v)    <- propagate children's reach
 ```
 
 ### Bridge Condition
 ```
 Edge (u,v) is a bridge if: low[v] > disc[u]
 
-This means: v (and its subtree) cannot reach u or any
-ancestor of u except through edge (u,v).
+low[v] > disc[u] means: v's subtree cannot reach u or any ancestor of u.
+The ONLY connection from v's subtree to the rest of the graph is (u,v).
+Removing it disconnects v's subtree. BRIDGE.
+
+low[v] <= disc[u] means: v's subtree has a back edge reaching u or higher.
+Alternate path exists. NOT a bridge.
 ```
 
 ## Visual Example

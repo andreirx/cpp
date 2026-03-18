@@ -22,6 +22,42 @@ The name comes from two nested optimizations:
 
 So: **min** over all paths of (**max** edge weight on that path). Min of max. Minimax.
 
+## Modeling the Grid as a Graph
+
+The grid is an implicit graph. Before any algorithm applies, you must define three things:
+
+**Nodes**: Each cell (r, c) is a node. An MxN grid has M*N nodes.
+
+**Edges**: Each cell connects to its 4-directional neighbors (up/down/left/right). An
+interior cell has 4 edges; corners have 2; border cells have 3. Total unique edges in the
+grid: roughly 2*M*N (each pair of adjacent cells produces one undirected edge).
+
+**Edge weights**: The cost lives on **edges**, not nodes. The weight between adjacent
+cells (r1,c1) and (r2,c2) is:
+```
+weight = |heights[r1][c1] - heights[r2][c2]|
+```
+This is a **transition cost** — how hard is it to step from one cell to the next. The
+absolute height values are irrelevant. A cell at elevation 1000 next to a cell at
+elevation 1001 has edge weight 1. The transition is cheap despite both values being large.
+
+**Path cost**: max(edge weights along path). Not sum. The minimax definition.
+
+**Initial cost at source**: 0. You start at (0,0) with no transitions taken, so no edge
+weight has been encountered yet.
+
+**Contrast with Problem 82 (Swim in Rising Water)**: There, cost lives on **nodes** —
+you need the water level high enough to physically exist in each cell. The absolute cell
+value matters. Here, only the differences between adjacent cells matter. Same grid
+structure, fundamentally different cost model.
+
+This modeling step determines everything downstream:
+- **Dijkstra** operates on the implicit graph directly — edges are generated on the fly
+  during relaxation by checking 4-directional neighbors
+- **Kruskal's** requires explicitly generating all edges upfront into a list, then sorting
+  by weight
+- **Binary search + BFS** treats each edge as passable/impassable at a given threshold
+
 ## The Core Insight
 
 This is Dijkstra with a modified cost function. Instead of minimizing the SUM of edge

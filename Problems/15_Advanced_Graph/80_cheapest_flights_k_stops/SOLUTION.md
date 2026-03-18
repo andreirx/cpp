@@ -22,6 +22,96 @@ With k=0 (no stops):
 Dijkstra commits to minimum cost without considering stop count.
 ```
 
+## How Bellman-Ford Works Under the Hood
+
+### The Invariant
+
+After iteration i of Bellman-Ford, `dist[v]` contains the shortest path to v using **at
+most i+1 edges**. This is the fundamental guarantee.
+
+Why? Start with `dist[src] = 0`, everything else infinity. After one pass over all edges:
+- Any node directly reachable from src gets its 1-edge shortest path
+- Nodes 2 edges away remain at infinity — their predecessors were just discovered, but
+  the temp array prevents using same-iteration updates
+
+After the second pass:
+- Nodes at 2 edges from src now get their shortest 2-edge paths
+- Because we use dist values from the previous iteration (which had correct 1-edge paths)
+  and extend by one more edge
+
+Each iteration extends the "frontier" by exactly one edge. This is a wavefront expansion,
+analogous to BFS — but with weighted edges and cost tracking.
+
+### Why V-1 Iterations for Standard Bellman-Ford
+
+The longest simple path in a graph with V vertices has at most V-1 edges (visiting each
+vertex at most once). So V-1 iterations guarantee we've found the shortest path for every
+reachable node, regardless of path structure.
+
+This problem uses **K+1 iterations** instead of V-1. K stops means at most K+1 edges
+(src -> stop1 -> stop2 -> ... -> stopK -> dst). We intentionally truncate early to
+enforce the edge count constraint.
+
+### Why Dijkstra Fails Here
+
+Dijkstra's greedy property says: when you pop a node, its distance is final. But this
+problem has two competing objectives — minimize cost AND constrain edge count. Dijkstra
+optimizes cost only.
+
+```
+Example: src=0, dst=2, k=0 (no stops = direct flights only)
+  0 --100-> 1 --100-> 2
+  0 --------500-----> 2
+
+Dijkstra pops node 1 (cost 100), then node 2 via 1 (cost 200). Marks dist[2]=200 final.
+But k=0 means only direct flights. The valid answer is 0->2 (cost 500).
+Dijkstra committed to a cheaper path that used too many edges.
+```
+
+The fundamental issue: a MORE EXPENSIVE path might be REQUIRED because it has fewer
+stops. Dijkstra can't express this tradeoff.
+
+### Why Bellman-Ford Handles Negative Edges (and Dijkstra Can't)
+
+Not relevant to this problem (flight prices are non-negative), but it explains why
+Bellman-Ford exists as a separate algorithm.
+
+Dijkstra's greedy commitment — "popped node is final" — relies on the fact that extending
+a path can only increase its cost (non-negative edges). A negative edge breaks this: an
+unvisited node with a larger tentative distance could provide a cheaper path through the
+negative edge.
+
+Bellman-Ford makes no greedy commitments. It examines every edge in every iteration,
+allowing it to discover improvements regardless of edge sign. It finds negative cycles by
+checking: if iteration V (after V-1 iterations) still improves any distance, a negative
+cycle exists (shortest paths are not well-defined).
+
+### Why the Temp Array is Critical
+
+This is the most common bug in this problem. Without the temp array:
+
+```
+Iteration 1 (should find 1-edge paths only):
+  Process edge 0->1: dist[1] = 0 + 100 = 100   (correct: 1-edge path)
+  Process edge 1->2: dist[2] = dist[1] + 100 = 200   (WRONG!)
+
+We used the SAME-ITERATION update of dist[1] to compute dist[2].
+That's a 2-edge path discovered in iteration 1. The invariant is violated.
+```
+
+With the temp array:
+```
+Iteration 1:
+  temp = copy of dist
+  Process edge 0->1: temp[1] = dist[0] + 100 = 100   (correct: 1-edge)
+  Process edge 1->2: temp[2] = dist[1] + 100 = INF    (dist[1] is still INF)
+
+Correct: only 1-edge paths after iteration 1.
+```
+
+The temp array enforces that each iteration uses ONLY the distances from the previous
+iteration, guaranteeing exactly one new edge per iteration.
+
 ## Algorithm Steps
 
 ```

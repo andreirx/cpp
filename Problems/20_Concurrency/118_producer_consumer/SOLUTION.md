@@ -45,7 +45,92 @@ notEmpty: condition_var  // Signaled when data available
 6. Return item
 ```
 
-## Why Condition Variables?
+## What is a Mutex Under the Hood?
+
+A mutex (mutual exclusion) is a synchronization primitive that ensures only one thread
+executes a critical section at a time. At the hardware level:
+
+**The atomic compare-and-swap (CAS) instruction:**
+```
+CAS(memory_location, expected_value, new_value):
+    atomically:
+        if *memory_location == expected_value:
+            *memory_location = new_value
+            return true
+        else:
+            return false
+```
+
+A simple mutex is built on this. The mutex holds an integer: 0 = unlocked, 1 = locked.
+
+```
+lock():
+    while (!CAS(&state, 0, 1)):    // Try to change 0 → 1
+        sleep_until_notified()      // OS puts thread to sleep
+
+unlock():
+    state = 0
+    wake_one_sleeping_thread()      // OS wakes a waiter
+```
+
+On Linux, this is implemented via **futex** (fast userspace mutex). The uncontended case
+(no other thread holds the lock) completes entirely in userspace — one atomic instruction,
+no system call. Only when contention occurs does the kernel get involved to put the
+thread to sleep.
+
+**Why lock_guard vs unique_lock?**
+
+Both are RAII wrappers that lock on construction and unlock on destruction. The difference:
+
+- `lock_guard`: Cannot be unlocked/relocked manually. Lighter weight.
+- `unique_lock`: Can be unlocked and relocked. Required by `condition_variable::wait()`
+  because wait() must atomically release the lock and sleep — it needs the ability to
+  unlock the mutex internally.
+
+```cpp
+std::lock_guard<std::mutex> lg(mtx);   // OK for simple critical sections
+std::unique_lock<std::mutex> ul(mtx);  // Required for condition_variable::wait()
+```
+
+## How Condition Variables Work Internally
+
+A condition variable provides two operations: **wait** and **notify**. The critical
+property is that wait **atomically** releases the lock and puts the thread to sleep.
+
+**Why atomicity matters:**
+
+Without atomic release+sleep, there is a race condition (the **lost wakeup** problem):
+
+```
+Thread A (consumer):                Thread B (producer):
+    lock(mutex)
+    check: buffer empty? YES
+    unlock(mutex)
+                                        lock(mutex)
+                                        add item to buffer
+                                        signal(notEmpty)    // LOST! A not sleeping yet
+                                        unlock(mutex)
+    sleep()                        // A sleeps FOREVER — missed the signal
+```
+
+With atomic release+sleep:
+```
+Thread A (consumer):                Thread B (producer):
+    lock(mutex)
+    check: buffer empty? YES
+    [atomically: unlock + sleep]   // Kernel guarantees no gap
+                                        lock(mutex)
+                                        add item to buffer
+                                        signal(notEmpty)    // A is sleeping, gets woken
+                                        unlock(mutex)
+    [woken up, re-acquire lock]
+    take item from buffer
+```
+
+The atomicity of unlock+sleep is what makes condition variables correct. This is why
+the OS kernel is involved — userspace cannot implement this atomicity alone.
+
+## Why Condition Variables Beat Busy-Waiting
 
 ### Without CV (busy-waiting):
 ```cpp
@@ -58,6 +143,11 @@ while (buffer.full()) cv.wait(lock);  // Thread sleeps, no CPU
 ```
 
 Condition variables let threads sleep until signaled, freeing CPU for other work.
+
+Busy-waiting burns CPU cycles doing nothing useful. On a single-core system, it can even
+prevent the producer from running (the spinning consumer holds the CPU). Condition
+variables use OS scheduling: the sleeping thread consumes zero CPU, and the kernel wakes
+it only when signaled.
 
 ## Why While Loop?
 

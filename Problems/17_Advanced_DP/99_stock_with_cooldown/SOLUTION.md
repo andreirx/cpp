@@ -7,6 +7,43 @@ Model the problem as a state machine. On each day, you're in one of three states
 - **SOLD**: You just sold (must cooldown tomorrow)
 - **COOLDOWN**: You can buy
 
+## What is State Machine DP?
+
+State machine DP models a problem as a **finite state automaton** where:
+
+1. **States** represent mutually exclusive configurations the system can be in
+2. **Transitions** represent valid actions that move between states
+3. **Recurrence relations** are derived directly from the transition edges
+
+The key insight: instead of tracking a single dp[i] value per position, you track one value
+per state per position. Each state evolves according to its incoming transitions.
+
+**Why it works:** Many optimization problems have constraints that partition the space of
+"what we're doing right now" into a small set of modes. At any point in time, we're in
+exactly one mode. The optimal value at each mode depends only on the optimal values at
+modes we could have transitioned from.
+
+**When to use it:**
+- The problem has explicit constraints on sequences of actions (cooldown, transaction limits)
+- You can identify a small, fixed set of mutually exclusive configurations
+- Transitions between configurations follow deterministic rules
+
+**The formal structure:**
+
+```
+For each time step i:
+  For each state s:
+    dp[s][i] = optimize over all transitions into s:
+               transition_value(prev_state, s, i)
+```
+
+This is equivalent to finding the optimal path through a weighted directed graph where
+nodes are (state, time) pairs. The graph is a DAG (time only moves forward), so DP works.
+
+**Stock problems are the canonical example.** The states are always some variation of
+"holding stock" and "not holding stock," with additional states for constraints like
+cooldown periods or transaction counts.
+
 ## State Transitions
 
 ```

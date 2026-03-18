@@ -2,10 +2,29 @@
 
 ## The Core Insight
 
-This is **Cartesian product generation**:
-- Each digit maps to a set of letters
-- Output = one letter from each set, in all possible orders
-- Total combinations = |set1| * |set2| * ... * |setn|
+This is **Cartesian product generation**.
+
+### What is a Cartesian Product?
+
+The Cartesian product of sets A1, A2, ..., An is the set of ALL ordered tuples where the
+i-th element comes from set Ai:
+
+```
+A1 × A2 × ... × An = { (a1, a2, ..., an) | a1 ∈ A1, a2 ∈ A2, ..., an ∈ An }
+```
+
+For this problem:
+- Each digit maps to a set of letters (e.g., '2' → {a, b, c})
+- The output is the Cartesian product of these sets
+- Total combinations = |A1| * |A2| * ... * |An|
+
+Why the product formula? At position 1, there are |A1| choices. For EACH of those, there
+are |A2| choices at position 2. For EACH of those, |A3| choices at position 3. The total is
+the product, not the sum — because choices at each position are independent.
+
+Backtracking generates the Cartesian product because each recursion level corresponds to one
+set (one digit), and the loop at that level iterates over all elements of that set. The
+tree has depth = number of digits, and every root-to-leaf path is one tuple in the product.
 
 ## Approach 1: Backtracking (Recursive)
 

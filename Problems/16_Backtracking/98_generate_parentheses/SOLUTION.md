@@ -130,6 +130,46 @@ n | C(n)
 8 | 1430
 ```
 
+### Why Catalan Numbers Count Valid Parentheses
+
+The connection becomes clear through the **lattice path interpretation**.
+
+Map each valid parenthesis string to a path on a grid:
+- `(` = move right (add 1 to x)
+- `)` = move up (add 1 to y)
+
+A string with n pairs has n right moves and n up moves, ending at point (n, n).
+
+The constraint `close <= open` at every prefix means: at every point along the path,
+the number of up-moves never exceeds the number of right-moves. Geometrically, this
+means the path **never crosses above the diagonal** y = x.
+
+```
+y
+3 |       /--*
+  |      /
+2 |   /--
+  |  /
+1 | /
+  |/
+0 *-----------
+  0  1  2  3   x
+
+Path for "(())" = right, right, up, up: stays below diagonal.
+Path for "())(" = right, up, up, right: crosses diagonal at step 3 → INVALID.
+```
+
+The total number of paths from (0,0) to (n,n) without crossing the diagonal is:
+
+```
+C(n) = C(2n, n) - C(2n, n-1) = C(2n, n) / (n+1)
+```
+
+The subtraction `C(2n, n) - C(2n, n-1)` comes from the **reflection principle**: paths
+that DO cross the diagonal can be reflected across y = x+1 to create a bijection with
+paths from (0,0) to (n-1, n+1). There are C(2n, n-1) such paths. Subtracting them from
+the total C(2n, n) unrestricted paths gives exactly the Catalan number.
+
 Catalan numbers also count:
 - Binary trees with n internal nodes
 - Full binary trees with n+1 leaves

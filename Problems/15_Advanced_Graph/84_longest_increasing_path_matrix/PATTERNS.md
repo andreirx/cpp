@@ -12,21 +12,25 @@
 
 ## Why This is a DAG Problem
 
-```
-Matrix as DAG:
+The matrix defines an **implicit DAG** (Directed Acyclic Graph):
 - Each cell is a node
 - Edge from A to B if adjacent AND matrix[A] < matrix[B]
-- Strictly increasing = no cycles possible
+- **Strictly increasing guarantees no cycles**: a cycle A < B < ... < A implies A < A,
+  which is a contradiction. This is why "strictly" is critical — "non-decreasing" would
+  allow cycles through equal-valued cells.
 
+```
 Example: [[1,2],[3,4]]
 
-DAG edges:
-  1 -> 2, 1 -> 3
-  2 -> 4
-  3 -> 4
+DAG edges:  1 -> 2, 1 -> 3, 2 -> 4, 3 -> 4
 
 Longest path: 1 -> 2 -> 4 or 1 -> 3 -> 4 (length 3)
 ```
+
+**Why this matters**: Longest path in a general graph is NP-hard. In a DAG, it's O(V+E)
+because there are no cycles to cause exponential re-exploration. DFS + memoization
+computes it by processing nodes in implicit topological order — each cell's answer depends
+only on cells with strictly larger values, which are "ahead" in the topological order.
 
 ## Core Algorithm
 

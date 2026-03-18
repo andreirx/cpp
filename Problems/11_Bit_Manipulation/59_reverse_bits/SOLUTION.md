@@ -45,17 +45,48 @@ uint32_t reverseBits(uint32_t n) {
 }
 ```
 
-### How It Works
+### Why This Produces a Reversal
+
+Reversing a sequence is equivalent to recursively swapping halves at every scale.
+For 8 bits (ABCDEFGH → HGFEDCBA):
 
 ```
-Original:    ABCDEFGHIJKLMNOPQRSTUVWXYZ123456
-After 16:    QRSTUVWXYZ123456ABCDEFGHIJKLMNOP
-After 8:    YZ123456QRSTUVWXGHIJKLMNOPABCDEF
-...
-Final:       654321ZYXWVUTSRQPONMLKJIHGFEDCBA
+Step 1 - Swap 4-bit halves:     ABCDEFGH → EFGHABCD
+Step 2 - Swap 2-bit pairs:      EFGHABCD → GHEFCDAB
+Step 3 - Swap adjacent bits:    GHEFCDAB → HGFEDCBA  ✓ reversed
 ```
 
-**Time: O(1)** - fixed number of operations
+**Why this works:** Consider where bit A (originally at position 7, the MSB) needs
+to end up: position 0. In binary, position 7 = 111, position 0 = 000. Each swap
+level flips one bit of the position index:
+- Swap halves: flips the highest position bit (7=111 → 011=3)
+- Swap pairs:  flips the middle position bit (3=011 → 001=1)
+- Swap bits:   flips the lowest position bit (1=001 → 000=0)
+
+After all three flips: 111 → 000. Every bit's position index is fully inverted,
+which is exactly what reversal means.
+
+**How each mask+shift step works (using the pair-swap as example):**
+
+```
+Input:        G H E F C D A B
+
+Mask 0xAA   = 1 0 1 0 1 0 1 0    (selects odd-position bits)
+n & 0xAA    = G 0 E 0 C 0 A 0    (extract odd bits)
+>> 1        = 0 G 0 E 0 C 0 A    (move odd→even positions)
+
+Mask 0x55   = 0 1 0 1 0 1 0 1    (selects even-position bits)
+n & 0x55    = 0 H 0 F 0 D 0 B    (extract even bits)
+<< 1        = H 0 F 0 D 0 B 0    (move even→odd positions)
+
+OR combine  = H G F E D C B A    ← each pair swapped
+```
+
+Each step applies the same pattern at its scale: extract one group with a mask,
+shift it to the other position, extract the complementary group, shift it the
+other way, OR the results together. Five steps for 32 bits because 2^5 = 32.
+
+**Time: O(1)** - fixed 5 operations regardless of input
 
 ## Approach 3: Lookup Table
 

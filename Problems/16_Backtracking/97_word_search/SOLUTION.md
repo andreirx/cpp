@@ -95,6 +95,51 @@ This works because:
 2. Original value is restored after exploring all paths from this cell
 3. Future paths from different starting points will see the original grid
 
+## Grid Backtracking vs Standard Backtracking
+
+Standard backtracking (Permutations, Subsets, Combination Sum) operates on an **implicit**
+decision tree — the tree structure is defined by the choices at each step, and no physical
+graph exists in memory.
+
+Grid backtracking is different in three ways:
+
+| Aspect | Standard Backtracking | Grid Backtracking |
+|---|---|---|
+| Structure | Implicit (no graph in memory) | Explicit (grid exists) |
+| Branching | Variable (depends on choices) | Fixed (4 directions always) |
+| Visited tracking | `used[]` array or `start` index | In-place cell mutation |
+| State restoration | `pop_back()` or `used[i]=false` | Restore original character |
+| Multiple starts | Single root | Every matching cell is a root |
+
+**Why in-place marking instead of a visited array?**
+
+A separate `visited[m][n]` array works but wastes O(mn) space. Since the grid already exists
+and each cell holds a character, we can temporarily overwrite it with a sentinel value ('#').
+This doubles as both "mark visited" and "prevent re-matching" — '#' won't match any letter
+in the target word.
+
+**Why we MUST backtrack (unlike flood fill):**
+
+In Number of Islands or BFS shortest path, cells are marked permanently because each cell
+belongs to exactly one connected component or has exactly one shortest distance. In word
+search, the same cell might appear on multiple valid paths:
+
+```
+Board:   A B A
+         A B A
+
+Word: "ABA"
+
+Path 1: (0,0)→(0,1)→(0,2) works
+Path 2: (0,0)→(1,0)→... might also work
+
+If we permanently mark (0,0) after Path 1, Path 2 starting from (1,0)
+can never use (0,0) again — even though it's a DIFFERENT path.
+```
+
+The grid is a shared resource. Backtracking (unmark after exploration) ensures each path
+gets a clean view of the grid.
+
 ## Complexity Analysis
 
 **Time:** O(m * n * 4^L)
