@@ -100,12 +100,29 @@ Harder problem where the graph is directed. Requires handling:
 
 That problem needs different approach (try removing each candidate edge).
 
+## Cross-References: Union-Find Across the Problem Set
+
+Union-Find is the core data structure here. It also serves as the engine inside Kruskal's
+algorithm, which appears in two other problems:
+
+| Problem | Union-Find role | What's extracted |
+|---|---|---|
+| **This (86)** | Detect cycle (find returns same root) | The cycle-creating edge itself |
+| **81 (Min Effort)** | Kruskal's: add edges until source-dest connected | Last edge weight (minimax answer) |
+| **121 (Min Cost Connect)** | Kruskal's: add edges until all nodes connected | Sum of edge weights (MST cost) |
+
+All three use the same Union-Find operations: `find()` for component membership,
+`unite()` for merging. The difference is what triggers termination and what value you
+return.
+
 ## Related Problems
 
-- Number of Connected Components
+- Number of Connected Components (Problem 85)
 - Graph Valid Tree (check: n-1 edges + 1 component)
-- Accounts Merge
+- Accounts Merge (Problem 88)
 - Minimize Malware Spread
+- Problem 81: Path with Minimum Effort (Kruskal's for minimax path)
+- Problem 121: Min Cost to Connect All Points (Kruskal's for full MST)
 
 ## Interview Tips
 

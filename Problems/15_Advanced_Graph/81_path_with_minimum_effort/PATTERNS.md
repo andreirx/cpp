@@ -159,9 +159,29 @@ int c = std::get<2>(pq.top());
 int diff = std::abs(heights[nr][nc] - heights[r][c]);
 ```
 
+## Cross-References: The Union-Find / MST Arc
+
+This problem connects to two other problems in the set through Kruskal's and Union-Find:
+
+| Problem | What it teaches | Shared structure |
+|---|---|---|
+| **86 (Redundant Connection)** | Pure Union-Find | The data structure itself — find, unite, cycle detection |
+| **This (81)** | Kruskal's for minimax | Sort edges, add via Union-Find, stop at source-dest connectivity |
+| **121 (Min Cost Connect Points)** | Kruskal's for MST | Sort edges, add via Union-Find, stop when all nodes connected |
+
+The Kruskal's skeleton is identical in problems 81 and 121. The differences:
+- **81**: Stop when source and destination are connected. Extract last edge weight.
+- **121**: Stop when all nodes are connected. Extract sum of all edge weights.
+
+Both rely on the theorem: **the minimax path between any two nodes lies on the MST**.
+Problem 81's Kruskal's solution builds the MST incrementally and stops early. Problem 121
+builds the full MST.
+
 ## Related Problems
 
 - Network Delay Time (standard Dijkstra)
 - Swim in Rising Water (similar minimax, binary search variant)
 - Path with Maximum Probability (Dijkstra with multiplication)
 - Minimum Cost to Make at Least One Valid Path
+- Problem 86: Redundant Connection (Union-Find — the engine inside Kruskal's)
+- Problem 121: Min Cost to Connect All Points (Kruskal's for full MST)

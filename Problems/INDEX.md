@@ -1,6 +1,6 @@
 # Algorithm Problems Index
 
-**121 Problems** organized by category for C++ interview preparation.
+**122 Problems** organized by category for C++ interview preparation.
 
 Each problem contains:
 - `PROBLEM.md` - Problem statement and constraints
@@ -230,7 +230,7 @@ Each problem contains:
 
 ---
 
-## Category 15: Advanced Graph (10 problems)
+## Category 15: Advanced Graph (11 problems)
 
 | # | Problem | Core Technique | Complexity |
 |---|---------|----------------|------------|
@@ -244,6 +244,7 @@ Each problem contains:
 | 86 | [Redundant Connection](15_Advanced_Graph/86_redundant_connection/) | Union-Find cycle detection | O(n α(n)) |
 | 87 | [Critical Connections (Bridges)](15_Advanced_Graph/87_critical_connections_bridges/) | Tarjan's algorithm | O(V+E) |
 | 88 | [Accounts Merge](15_Advanced_Graph/88_accounts_merge/) | Union-Find on strings | O(NK log NK) |
+| 121 | [Min Cost to Connect All Points](15_Advanced_Graph/121_min_cost_connect_all_points/) | Kruskal's MST | O(n^2 log n) |
 
 ---
 
