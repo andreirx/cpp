@@ -1,6 +1,6 @@
 # Algorithm Problems Index
 
-**116 Problems** organized by category for C++ interview preparation.
+**121 Problems** organized by category for C++ interview preparation.
 
 Each problem contains:
 - `PROBLEM.md` - Problem statement and constraints
@@ -178,6 +178,18 @@ Each problem contains:
 
 ---
 
+## Category 14: High-Frequency Problems (5 problems)
+
+| # | Problem | Core Technique | Complexity |
+|---|---------|----------------|------------|
+| 74 | [Search a 2D Matrix II](14_Likely_Problems/74_search_2d_matrix_ii/) | Staircase search (top-right) | O(m+n) |
+| 75 | [Quad-Tree Range Query](14_Likely_Problems/75_quad_tree_range_query/) | Quad-tree spatial indexing | O(log n) query |
+| 76 | [Merge Rectangles](14_Likely_Problems/76_merge_rectangles/) | Sweep line + coordinate compression | O(n² log n) |
+| 77 | [Trapping Rain Water](14_Likely_Problems/77_trapping_rain_water/) | Two pointers / Monotonic stack | O(n) |
+| 78 | [Container With Most Water](14_Likely_Problems/78_container_with_most_water/) | Two pointers greedy | O(n) |
+
+---
+
 ## Quick Reference by Difficulty
 
 ### Warm-up (15 min)
@@ -189,11 +201,13 @@ Each problem contains:
 22, 23, 24, 26, 27, 29,
 31, 32, 33, 36, 37, 38,
 41, 42, 43, 44, 45, 47,
-49, 51, 53, 54, 55, 56, 59, 61
+49, 51, 53, 54, 55, 56, 59, 61,
+74, 78
 
 ### Challenging (30-45 min)
 00, 10, 16, 18, 19, 25, 30,
-34, 39, 40, 48, 50, 52, 62
+34, 39, 40, 48, 50, 52, 62,
+75, 76, 77
 
 ### System Design / Advanced (45+ min)
 63, 64, 65, 66, 67,
@@ -210,8 +224,9 @@ Each problem contains:
 5. **Linked List & Trie**: Categories 08-09
 6. **Intervals & Bits**: Categories 10-11
 7. **Advanced**: Categories 12-13 (system design flavor)
-8. **Advanced Algorithms**: Categories 15-17 (Advanced Graph, Backtracking, Hard DP)
-9. **System Design Focus**: Categories 18-20 (String, Distributed Systems, Concurrency)
+8. **High-Frequency**: Category 14 (commonly asked problems)
+9. **Advanced Algorithms**: Categories 15-17 (Advanced Graph, Backtracking, Hard DP)
+10. **System Design Focus**: Categories 18-20 (String, Distributed Systems, Concurrency)
 
 ---
 
