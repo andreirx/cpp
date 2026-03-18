@@ -1,0 +1,12 @@
+12
+addWord hello
+addWord hallo
+addWord help
+addWord heap
+addWord world
+search h....
+search he..
+search h.l.o
+search .ello
+search .....
+search xyz

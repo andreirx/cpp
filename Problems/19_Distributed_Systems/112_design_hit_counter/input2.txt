@@ -1,0 +1,11 @@
+10
+hit 1
+hit 1
+hit 1
+hit 2
+hit 2
+getHits 3
+hit 300
+hit 300
+getHits 300
+getHits 301

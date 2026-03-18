@@ -1,0 +1,11 @@
+10
+addWord a
+addWord ab
+addWord abc
+search a
+search .
+search ..
+search ...
+search ab
+search .b
+search a.

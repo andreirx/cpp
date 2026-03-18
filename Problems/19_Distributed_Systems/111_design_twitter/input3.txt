@@ -1,0 +1,15 @@
+15
+postTweet 1 101
+postTweet 1 102
+postTweet 1 103
+postTweet 2 201
+postTweet 2 202
+postTweet 3 301
+follow 1 2
+follow 1 3
+follow 2 3
+getNewsFeed 1
+getNewsFeed 2
+getNewsFeed 3
+unfollow 1 2
+getNewsFeed 1

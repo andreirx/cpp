@@ -1,0 +1,9 @@
+8
+hit 100
+hit 200
+hit 300
+getHits 300
+hit 400
+getHits 400
+hit 500
+getHits 500

@@ -1,0 +1,9 @@
+8
+addScore 1 100
+addScore 2 90
+addScore 3 80
+top 2
+addScore 1 10
+top 2
+reset 1
+top 2

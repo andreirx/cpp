@@ -1,6 +1,6 @@
 # Algorithm Problems Index
 
-**74 Problems** organized by category for C++ interview preparation.
+**116 Problems** organized by category for C++ interview preparation.
 
 Each problem contains:
 - `PROBLEM.md` - Problem statement and constraints
@@ -210,4 +210,103 @@ Each problem contains:
 5. **Linked List & Trie**: Categories 08-09
 6. **Intervals & Bits**: Categories 10-11
 7. **Advanced**: Categories 12-13 (system design flavor)
+8. **Advanced Algorithms**: Categories 15-17 (Advanced Graph, Backtracking, Hard DP)
+9. **System Design Focus**: Categories 18-20 (String, Distributed Systems, Concurrency)
+
+---
+
+## Category 15: Advanced Graph (10 problems)
+
+| # | Problem | Core Technique | Complexity |
+|---|---------|----------------|------------|
+| 79 | [Network Delay Time](15_Advanced_Graph/79_network_delay_time/) | Dijkstra SSSP | O((V+E) log V) |
+| 80 | [Cheapest Flights K Stops](15_Advanced_Graph/80_cheapest_flights_k_stops/) | Bellman-Ford variant | O(K×E) |
+| 81 | [Path With Minimum Effort](15_Advanced_Graph/81_path_with_minimum_effort/) | Dijkstra on grid | O(mn log mn) |
+| 82 | [Swim in Rising Water](15_Advanced_Graph/82_swim_in_rising_water/) | Binary search + BFS | O(n² log n) |
+| 83 | [Alien Dictionary](15_Advanced_Graph/83_alien_dictionary/) | Topological sort | O(C) |
+| 84 | [Longest Increasing Path in Matrix](15_Advanced_Graph/84_longest_increasing_path_matrix/) | DFS + memoization | O(mn) |
+| 85 | [Number of Connected Components](15_Advanced_Graph/85_number_connected_components/) | Union-Find / DFS | O(V+E) |
+| 86 | [Redundant Connection](15_Advanced_Graph/86_redundant_connection/) | Union-Find cycle detection | O(n α(n)) |
+| 87 | [Critical Connections (Bridges)](15_Advanced_Graph/87_critical_connections_bridges/) | Tarjan's algorithm | O(V+E) |
+| 88 | [Accounts Merge](15_Advanced_Graph/88_accounts_merge/) | Union-Find on strings | O(NK log NK) |
+
+---
+
+## Category 16: Backtracking (10 problems)
+
+| # | Problem | Core Technique | Complexity |
+|---|---------|----------------|------------|
+| 89 | [Permutations](16_Backtracking/89_permutations/) | Core backtracking template | O(n × n!) |
+| 90 | [Permutations II](16_Backtracking/90_permutations_ii/) | Duplicate handling | O(n × n!) |
+| 91 | [Subsets](16_Backtracking/91_subsets/) | Power set generation | O(n × 2^n) |
+| 92 | [Subsets II](16_Backtracking/92_subsets_ii/) | Subset deduplication | O(n × 2^n) |
+| 93 | [Combination Sum](16_Backtracking/93_combination_sum/) | Unbounded selection | O(2^t) |
+| 94 | [Combination Sum II](16_Backtracking/94_combination_sum_ii/) | Bounded, no reuse | O(2^n) |
+| 95 | [Letter Combinations of Phone](16_Backtracking/95_letter_combinations_phone/) | Character space BT | O(4^n) |
+| 96 | [N-Queens](16_Backtracking/96_n_queens/) | Column/diagonal constraints | O(n!) |
+| 97 | [Word Search](16_Backtracking/97_word_search/) | Grid DFS + backtracking | O(mn × 4^L) |
+| 98 | [Generate Parentheses](16_Backtracking/98_generate_parentheses/) | Constrained backtracking | O(4^n / √n) |
+
+---
+
+## Category 17: Advanced DP (10 problems)
+
+| # | Problem | Core Technique | Complexity |
+|---|---------|----------------|------------|
+| 99 | [Stock with Cooldown](17_Advanced_DP/99_stock_with_cooldown/) | State machine DP | O(n) |
+| 100 | [Stock K Transactions](17_Advanced_DP/100_stock_k_transactions/) | Generalized transaction DP | O(nK) |
+| 101 | [Edit Distance](17_Advanced_DP/101_edit_distance/) | Classic 2D DP | O(mn) |
+| 102 | [Burst Balloons](17_Advanced_DP/102_burst_balloons/) | Interval DP | O(n³) |
+| 103 | [Word Break](17_Advanced_DP/103_word_break/) | DP + HashSet | O(n²) |
+| 104 | [Word Break II](17_Advanced_DP/104_word_break_ii/) | DP + backtracking | O(2^n) |
+| 105 | [Decode Ways](17_Advanced_DP/105_decode_ways/) | 1D DP | O(n) |
+| 106 | [Palindrome Partitioning](17_Advanced_DP/106_palindrome_partitioning/) | BT + precomputation | O(n × 2^n) |
+| 107 | [Longest Palindromic Substring](17_Advanced_DP/107_longest_palindromic_substring/) | Expand around center | O(n²) |
+| 108 | [Regular Expression Matching](17_Advanced_DP/108_regular_expression_matching/) | 2D DP | O(mn) |
+
+---
+
+## Category 18: String / Trie (2 problems)
+
+| # | Problem | Core Technique | Complexity |
+|---|---------|----------------|------------|
+| 109 | [Add and Search Words](18_String/109_add_search_words/) | Trie + wildcard DFS | O(26^d × m) |
+| 110 | [Longest Word in Dictionary](18_String/110_longest_word_dictionary/) | Trie BFS | O(n × m) |
+
+---
+
+## Category 19: Distributed Systems Design (7 problems)
+
+| # | Problem | Core Technique | Complexity |
+|---|---------|----------------|------------|
+| 111 | [Design Twitter](19_Distributed_Systems/111_design_twitter/) | Merge K sorted feeds | O(n log n) |
+| 112 | [Design Hit Counter](19_Distributed_Systems/112_design_hit_counter/) | Circular array / Queue | O(1) |
+| 113 | [Queue using Stacks](19_Distributed_Systems/113_implement_queue_using_stacks/) | Two stacks | O(1) amortized |
+| 114 | [Shuffle an Array](19_Distributed_Systems/114_shuffle_array/) | Fisher-Yates | O(n) |
+| 115 | [Find Duplicate Number](19_Distributed_Systems/115_find_duplicate_number/) | Floyd's cycle detection | O(n) |
+| 116 | [Logger Rate Limiter](19_Distributed_Systems/116_logger_rate_limiter/) | HashMap timestamp | O(1) |
+| 117 | [Design Leaderboard](19_Distributed_Systems/117_design_leaderboard/) | HashMap + sort/heap | O(K) to O(n log n) |
+
+---
+
+## Category 20: Concurrency (3 problems)
+
+| # | Problem | Core Technique | Complexity |
+|---|---------|----------------|------------|
+| 118 | [Producer-Consumer](20_Concurrency/118_producer_consumer/) | Mutex + condition variables | N/A |
+| 119 | [Fan-Out / Fan-In](20_Concurrency/119_fan_out_fan_in/) | Worker distribution + collection | N/A |
+| 120 | [Worker Pool](20_Concurrency/120_worker_pool/) | Thread pool + futures | N/A |
+
+---
+
+## Updated Quick Reference
+
+### Tier 1 - High Priority
+79, 89, 91, 93, 97, 101, 103, 84, 88, 99, 115
+
+### System Design Problems
+111, 112, 116, 117, 118, 119, 120
+
+### Hard / Staff Level
+102, 104, 108, 87, 100
 

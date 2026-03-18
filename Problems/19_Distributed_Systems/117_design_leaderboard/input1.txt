@@ -1,0 +1,11 @@
+10
+addScore 1 73
+addScore 2 56
+addScore 3 39
+addScore 4 51
+addScore 5 4
+top 1
+reset 1
+reset 2
+addScore 2 51
+top 3

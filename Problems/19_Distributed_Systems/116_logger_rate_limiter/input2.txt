@@ -1,0 +1,9 @@
+8
+0 hello
+0 hello
+1 hello
+9 hello
+10 hello
+10 world
+20 hello
+20 world

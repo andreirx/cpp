@@ -1,0 +1,9 @@
+8
+push 10
+push 20
+peek
+pop
+empty
+push 30
+peek
+empty

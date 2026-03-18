@@ -1,0 +1,6 @@
+5
+1 error
+5 warning
+15 error
+25 error
+25 warning

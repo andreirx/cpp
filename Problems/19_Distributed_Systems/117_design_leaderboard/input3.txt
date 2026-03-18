@@ -1,0 +1,7 @@
+6
+addScore 1 50
+addScore 2 50
+addScore 3 50
+top 3
+addScore 1 1
+top 1
