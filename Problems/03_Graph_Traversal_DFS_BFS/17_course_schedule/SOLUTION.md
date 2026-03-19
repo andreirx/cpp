@@ -82,7 +82,23 @@ DFS from 0:
 
 ### Why It Works
 
-Repeatedly remove nodes with no incoming edges (in-degree 0). If all nodes are removed, no cycle exists.
+Repeatedly remove nodes with no incoming edges (in-degree 0). If all nodes
+are removed, no cycle exists.
+
+**Why cycles survive:** If nodes A → B → C → A form a cycle, each has at
+least one predecessor inside the cycle. Removing nodes OUTSIDE the cycle
+can decrement their in-degrees, but never below 1, because the in-cycle
+predecessor is never removed (it also has in-degree >= 1 for the same
+reason). No cycle node ever reaches in-degree 0, so none are ever enqueued.
+
+**Why acyclic graphs are fully consumed:** A finite DAG must contain at
+least one node with in-degree 0 (proof: follow predecessors backward;
+since there are no cycles, the chain must terminate at a node with no
+predecessors). Removing that node may create new in-degree 0 nodes. By
+induction on the number of nodes, eventually all are removed. Formally:
+after removing k nodes, the remaining subgraph is still a DAG (removing
+nodes cannot create cycles), so it still has an in-degree 0 node if it is
+non-empty.
 
 ### Algorithm Steps
 
@@ -149,7 +165,8 @@ Both work well for this problem.
 
 If asked to **return a valid order** (not just true/false):
 
-**DFS**: Record nodes in post-order, reverse at end
+**DFS**: Record nodes in post-order, reverse at end.
+
 ```cpp
 void dfs(int node) {
     state[node] = 1;
@@ -160,7 +177,28 @@ void dfs(int node) {
 // Reverse result at end
 ```
 
-**BFS**: Order is naturally produced by Kahn's algorithm
+**Why reverse post-order is a valid topological ordering:** A node receives
+its post-order timestamp (state = 2, appended to `result`) only after ALL
+its descendants in the DFS tree have been fully processed. If edge u → v
+exists, there are two cases:
+
+1. v is discovered during DFS from u (v is a descendant). Then v finishes
+   before u. In post-order, v appears before u. After reversal, u appears
+   before v. Correct.
+
+2. v is already fully processed (state = 2) when u examines it. Then v is
+   already in `result` before u is appended. After reversal, u appears
+   before v. Correct.
+
+3. v is in progress (state = 1) when u examines it. This means u is a
+   descendant of v, so edge u → v is a back edge — a cycle. This case is
+   caught by the cycle detection and never reaches the ordering step.
+
+In all valid (acyclic) cases, the reversal places u before v for every edge
+u → v. This is exactly the topological ordering definition.
+
+**BFS (Kahn's)**: Order is naturally produced — no reversal needed.
+
 ```cpp
 while (!queue.empty()) {
     int node = queue.front(); queue.pop();
@@ -168,3 +206,7 @@ while (!queue.empty()) {
     // ... decrement neighbors
 }
 ```
+
+A node is appended only after all its predecessors have been appended
+(that is when its in-degree drops to 0). So for every edge u → v, u
+appears before v in the output. This is the topological order directly.

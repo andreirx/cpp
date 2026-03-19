@@ -75,15 +75,58 @@ Final: maxLen = 4
 
 ### Why We Don't Recalculate maxFreq After Shrinking
 
-When we shrink, maxFreq might become stale (actual max could be lower). But this is **okay**:
+When we shrink the window, the true maximum frequency might drop below
+`maxFreq`. But we never update `maxFreq` downward. This is correct because
+a stale `maxFreq` can never cause a wrong answer. Here is the formal
+argument.
 
-1. We only care about finding a **longer** valid window
-2. If maxFreq is stale (too high), window appears more valid than it is
-3. This might prevent us from shrinking when we should...
-4. But we only need a window **at least as long as current maxLen**
-5. The maxLen will only update if we find a truly longer valid window
+**What stale maxFreq does:** A stale (too high) maxFreq makes the validity
+condition `window_size - maxFreq <= k` EASIER to satisfy. The window appears
+valid when it might not be. This prevents the window from shrinking below
+`maxFreq + k` — it effectively maintains a minimum window size equal to the
+best valid window found so far.
 
-Essentially: using stale maxFreq is a **no-op** - it neither hurts correctness nor improves the answer.
+**Why maxLen never records a wrong answer:** Suppose the current best is
+`maxLen = M`, achieved when maxFreq was truly `F` (so `M = F + k`). After
+that, maxFreq stays at F even when the true max drops. The window slides at
+size M without shrinking. Every `maxLen = max(maxLen, right - left + 1)`
+update sees `right - left + 1 <= M` because:
+
+- Growing past M requires `(M+1) - maxFreq <= k`, i.e., `(M+1) - F <= k`.
+  Since `M = F + k`, this gives `F + k + 1 - F = k + 1 <= k`, which is
+  FALSE. The window cannot grow past M with a stale maxFreq.
+
+- Growing past M requires maxFreq to INCREASE. The only way maxFreq
+  increases is via `maxFreq = max(maxFreq, count[s[right]])` — a fresh,
+  correct update from the current window's right expansion. At that moment,
+  `count[s[right]]` is the true frequency of that character in the window,
+  so the new maxFreq is genuine.
+
+**Summary:** maxLen only increases when maxFreq is freshly updated to a
+new correct value. Between updates, the window slides at its current best
+size, unable to grow or shrink. Stale maxFreq acts as a floor that says
+"don't bother with windows smaller than the best we've already found."
+
+**Concrete example:**
+
+```
+s = "AABABBA", k = 1
+
+After right=3: maxFreq=3 (three A's), window="AABA", maxLen=4
+  Window can't grow past 4 unless some char reaches freq > 3.
+
+right=4 'B': count[B]=2, maxFreq stays 3
+  Window size 5: 5-3=2 > 1 → shrink to 4. Window slides.
+
+right=5 'B': count[B]=3, maxFreq = max(3,3) = 3
+  Window size 4: 4-3=1 ≤ 1 → valid. Still maxLen=4.
+
+right=6 'A': count[A]=2, maxFreq stays 3
+  Window would be size 5: 5-3=2 > 1 → shrink to 4. No improvement.
+
+If we HAD recalculated maxFreq, we'd get maxFreq=2, window shrinks to 3.
+Then grows again to 3. Same final answer: 4.
+```
 
 ### Strict Version (If Asked)
 

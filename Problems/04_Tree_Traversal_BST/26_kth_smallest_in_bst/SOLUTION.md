@@ -80,6 +80,43 @@ while (curr || !s.empty()) {
 }
 ```
 
+### How the Explicit Stack Simulates Recursion
+
+The recursive in-order is `inorder(left); visit(node); inorder(right)`. The
+iterative version replaces the call stack with an explicit stack. The
+correspondence:
+
+**Inner `while (curr)` loop — simulates `inorder(left)` calls.**
+In the recursive version, calling `inorder(node->left)` pushes a frame onto
+the call stack and descends. The inner loop does the same: push node, move
+to `node->left`, repeat. When `curr` becomes null, we've reached the
+leftmost unprocessed node — the recursive version would return from the
+base case here.
+
+**Pop and process — simulates the "visit root" step.**
+When the recursive `inorder(left)` returns, the call stack returns to the
+parent frame, which visits the node. The explicit `pop()` does the same:
+it retrieves the most recent node whose left subtree is fully explored.
+
+**`curr = curr->right` — simulates `inorder(right)` call.**
+After visiting, the recursive version calls `inorder(node->right)`. Setting
+`curr = curr->right` starts the same process for the right subtree. If
+`right` is null, the next iteration skips the inner loop and pops the next
+ancestor — exactly as the recursive version would return from a null right
+subtree and unwind one frame.
+
+**Loop condition `curr || !s.empty()`.**
+`curr` non-null means we are descending into a subtree (equivalent to being
+inside a recursive call). Stack non-empty means there are ancestors still
+waiting to be visited (equivalent to pending return addresses on the call
+stack). When both are false, traversal is complete.
+
+**Why this matters beyond this problem:** This same explicit-stack pattern
+appears in iterative preorder, postorder, and BST validation (problem 22).
+The inner push-left loop is the common skeleton. Preorder processes BEFORE
+the inner loop (visit, then push). Postorder requires a second pass or a
+"last visited" tracker because the node must wait for BOTH subtrees.
+
 ## Complexity Analysis
 
 **Time: O(H + k)**
@@ -169,4 +206,18 @@ Full order: 1, 3, 4, 5, 6, 7, 8
 This is sorted!
 ```
 
-The BST property guarantees: all left < root < all right. In-order traversal respects this ordering.
+The BST property guarantees: all left < root < all right. In-order traversal
+respects this ordering. The proof is by structural induction:
+
+**Base case:** An empty tree or single-node tree produces an empty or
+single-element sequence. Trivially sorted.
+
+**Inductive step:** Assume in-order traversal of the left subtree produces a
+sorted sequence L, and in-order traversal of the right subtree produces a
+sorted sequence R. In-order of the full tree is L + [root] + R. By the BST
+property, every element in L is less than root, and every element in R is
+greater than root. Since L is sorted and its maximum < root, and R is sorted
+and its minimum > root, the concatenation L + [root] + R is sorted.
+
+This is why in-order traversal is the natural iteration order for BSTs, and
+why problems 22 (Validate BST) and this one both rely on it.

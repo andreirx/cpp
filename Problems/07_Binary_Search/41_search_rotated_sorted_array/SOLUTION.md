@@ -101,6 +101,25 @@ if (nums[left] <= target && target < nums[mid])
 
 Target could equal boundary values.
 
+## Why `left + (right - left) / 2` Instead of `(left + right) / 2`?
+
+Both compute the midpoint, but `(left + right)` can overflow a 32-bit integer:
+
+```
+left  = 2,000,000,000
+right = 2,000,000,000
+left + right = 4,000,000,000 → overflows int (max 2,147,483,647)
+                              → becomes negative → wrong index
+```
+
+`left + (right - left) / 2` avoids this: `right - left` is always ≤ right, which
+fits in an int. The result is mathematically identical. This applies to every binary
+search in this category and throughout the problem set.
+
+In C++, `(left + right)` with unsigned types wraps around modulo 2^32 and the
+division still gives the correct answer. But with signed integers (the common case),
+overflow is **undefined behavior** — the compiler can do anything, not just wrap.
+
 ## C++ Implementation
 
 ```cpp

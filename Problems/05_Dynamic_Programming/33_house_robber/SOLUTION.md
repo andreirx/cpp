@@ -103,13 +103,32 @@ With: 200 (must skip one end)
 
 ## Variant: House Robber II (Circular)
 
-Houses in a circle - first and last are adjacent.
+Houses in a circle — first and last are adjacent.
 
 **Solution**: Run House Robber I twice:
 1. Houses 0 to n-2 (exclude last)
 2. Houses 1 to n-1 (exclude first)
 
 Return max of both.
+
+### Why This Reduction Is Correct
+
+The circular constraint adds one rule to the linear problem: houses 0 and n-1
+cannot BOTH be robbed. Every valid circular solution falls into exactly one of
+three cases:
+
+1. **House 0 is robbed, house n-1 is not.** This is a valid solution within
+   range [0, n-2] (where house n-1 is excluded from consideration).
+2. **House n-1 is robbed, house 0 is not.** This is a valid solution within
+   range [1, n-1] (where house 0 is excluded).
+3. **Neither house 0 nor house n-1 is robbed.** This is a valid solution in
+   BOTH ranges [0, n-2] and [1, n-1].
+
+Running House Robber I on [0, n-2] finds the best among cases 1 and 3.
+Running it on [1, n-1] finds the best among cases 2 and 3. The max of both
+covers all three cases. No valid solution is missed, and no invalid solution
+(robbing both 0 and n-1) is considered, because neither range includes both
+endpoints.
 
 ```cpp
 int rob(vector<int>& nums) {

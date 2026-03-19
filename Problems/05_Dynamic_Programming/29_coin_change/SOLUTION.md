@@ -150,7 +150,56 @@ for (int coin : coins) {
 }
 ```
 
-Note: coin loop outside amount loop to avoid counting permutations.
+### Why Loop Order Controls Combinations vs Permutations
+
+With the coin loop OUTSIDE and the amount loop INSIDE:
+
+```cpp
+for (int coin : coins) {          // For each coin denomination
+    for (int a = coin; a <= amount; a++) {
+        dp[a] += dp[a - coin];
+    }
+}
+```
+
+Each coin is considered in sequence. When processing coin `c`, we only add
+ways that use coin `c` on top of solutions that used coins from earlier
+iterations. Coin 5 is never revisited after we move to coin 10. This
+produces combinations: {1,5} and {5,1} are the same combination, counted once.
+
+With the amount loop OUTSIDE and the coin loop INSIDE:
+
+```cpp
+for (int a = 1; a <= amount; a++) {
+    for (int coin : coins) {
+        if (coin <= a) dp[a] += dp[a - coin];
+    }
+}
+```
+
+For each amount, we try ALL coins. Building amount 6 with coins {1,5}: we
+count dp[5]+coin1 AND dp[1]+coin5 as separate entries. The order in which
+coins are used matters — {1,5} and {5,1} are counted as two distinct ways.
+This produces permutations.
+
+**Concrete example** with coins = {1, 2}, amount = 3:
+
+```
+Outer-coin (combinations):
+  Process coin 1: dp = [1, 1, 1, 1]   (only using 1s)
+  Process coin 2: dp = [1, 1, 2, 2]   (add ways using 2)
+  Result: 2 ways → {1,1,1} and {1,2}
+
+Outer-amount (permutations):
+  a=1: dp[1] += dp[0]=1  → dp = [1, 1, 0, 0]
+  a=2: dp[2] += dp[1]=1, dp[2] += dp[0]=1  → dp = [1, 1, 2, 0]
+  a=3: dp[3] += dp[2]=2, dp[3] += dp[1]=1  → dp = [1, 1, 2, 3]
+  Result: 3 ways → {1,1,1}, {1,2}, {2,1}
+```
+
+The outer-coin order enforces a canonical ordering on coin usage (use all of
+coin 1, then all of coin 2, etc.), which is what makes each combination
+counted exactly once.
 
 ## Unbounded Knapsack Connection
 

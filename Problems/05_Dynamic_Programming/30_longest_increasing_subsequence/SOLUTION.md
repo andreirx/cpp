@@ -93,6 +93,61 @@ tails.length = 4
 - Elements are smallest endings for each length
 - Not necessarily a valid subsequence from input
 
+### Why `tails` Is Always Sorted
+
+This invariant is critical — binary search requires it. The proof is by
+induction on the operations.
+
+**Claim:** After processing each element, `tails[0] < tails[1] < ... <
+tails[k-1]` (strictly increasing).
+
+**Base case:** After the first element, `tails` has one element. Trivially
+sorted.
+
+**Inductive step:** Assume `tails` is sorted before processing `num`.
+
+- **Case 1: `num` appends** (`num > tails.back()`). The new last element is
+  larger than all existing elements. Still sorted.
+
+- **Case 2: `num` replaces `tails[pos]`** where `pos` is the first index
+  with `tails[pos] >= num`. By definition:
+  - `tails[pos-1] < num` (otherwise pos would be earlier)
+  - `num <= tails[pos]` (that is why pos was chosen)
+  - `num <= tails[pos] < tails[pos+1]` (from the old sorted order)
+
+  After replacing: `tails[pos-1] < num <= tails[pos+1]`. The array remains
+  sorted, and in fact `num` is a tighter (smaller or equal) bound than the
+  old `tails[pos]`.
+
+### Why `tails.length` Equals the LIS Length
+
+**`tails.length` never exceeds the true LIS length:** Each append operation
+requires `num > tails.back()`, meaning `num` extends the longest subsequence
+found so far. The append only happens when `num` is genuinely larger than the
+best ending element at every length — so there EXISTS a valid increasing
+subsequence of the new length (each `tails[i]` corresponds to a real
+subsequence that produced it).
+
+**`tails.length` is not less than the true LIS length:** The replacement
+operation `tails[pos] = num` makes `tails[pos]` smaller (or equal), which
+can only HELP future appends happen sooner. No replacement ever reduces the
+length of `tails`. And if a longer increasing subsequence exists in the
+input, the algorithm will eventually encounter its final element, which must
+be larger than all elements in any shorter subsequence — triggering an append.
+
+**Invariant summary:** `tails[i]` is the smallest value that can end an
+increasing subsequence of length `i+1` using elements seen so far. The
+replacement operation optimizes future extensibility without destroying any
+achieved length.
+
+### Why `lower_bound` and Not `upper_bound`
+
+`lower_bound` finds the first element `>= num`. This ensures STRICTLY
+increasing subsequences: if `num` equals `tails[pos]`, we replace (no-op
+effectively) rather than append. Using `upper_bound` (first element `> num`)
+would allow equal elements in the subsequence, producing longest
+NON-DECREASING subsequences instead.
+
 ### Complexity
 - Time: O(n log n)
 - Space: O(n)

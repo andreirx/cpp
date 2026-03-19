@@ -129,10 +129,75 @@ Different property: rows sorted, columns sorted, but row-end may not be < next r
 [10,13, 14, 17, 24]
 ```
 
-Solution: Start from top-right or bottom-left corner.
+### Why Start from the Top-Right Corner?
+
+The top-right corner is one of exactly two positions where a single comparison
+eliminates an entire row or an entire column. The other is the bottom-left
+corner. The remaining two corners (top-left and bottom-right) do not have this
+property.
+
+**Why top-left fails:** At position (0,0), every value to the right is larger
+AND every value below is larger. If target > matrix[0][0], it could be in the
+same row OR the same column — you cannot eliminate either. Both directions are
+"increasing," so the comparison gives no discriminating information.
+
+**Why bottom-right fails:** At position (m-1, n-1), every value to the left is
+smaller AND every value above is smaller. If target < matrix[m-1][n-1], it
+could be anywhere above or to the left. Same ambiguity.
+
+**Why top-right works:** At position (0, n-1):
+- Everything to the LEFT in the same row is smaller (row is sorted)
+- Everything BELOW in the same column is larger (column is sorted)
+
+The two directions point in opposite order. This creates a decision point:
+
+```
+current = matrix[row][col]
+
+If target < current:
+  Target cannot be in this column (everything below is even larger).
+  Eliminate the entire column: col--
+
+If target > current:
+  Target cannot be in this row (everything to the left is even smaller).
+  Eliminate the entire row: row++
+```
+
+**The invariant:** After each comparison, the target (if it exists) lies within
+the submatrix matrix[row..m-1][0..col]. Each step shrinks this submatrix by one
+row or one column.
+
+**Worked example:**
+
+```
+Target = 14
+
+[1,  4,  7, 11, [15]]  ← start at (0,4)=15, 14<15, col--
+[2,  5,  8, [12], 19]  ← (0,3)=11, 14>11, row++; (1,3)=12, 14>12, row++
+[3,  6,  9, [16], 22]  ← (2,3)=16, 14<16, col--
+[10, 13,[14], 17, 24]  ← (2,2)=9, 14>9, row++; (3,2)=14, found!
+
+Steps: 15 → 11 → 12 → 16 → 9 → 14  (6 comparisons)
+```
+
+**Why O(m + n):** Each comparison eliminates one row or one column. There are m
+rows and n columns. After at most m + n comparisons, the search space is empty
+or the target is found. No step is wasted — the submatrix strictly shrinks.
+
+**Why binary search cannot achieve O(log(mn)) here:** In Matrix I, the global
+sort order means every element has a unique rank in a single sorted sequence.
+In Matrix II, the partial ordering means element 8 could be in row 0 column 4
+or row 2 column 2 — there is no single sorted sequence to bisect. The staircase
+walk is the optimal strategy for this weaker constraint.
+
+**Bottom-left starting point** works symmetrically: at (m-1, 0), values
+increase to the right and decrease upward. The logic inverts (go right if
+target > current, go up if target < current) but the invariant and complexity
+are identical.
 
 ```cpp
 bool searchMatrixII(vector<vector<int>>& matrix, int target) {
+    int m = matrix.size(), n = matrix[0].size();
     int row = 0, col = n - 1;  // Top-right
 
     while (row < m && col >= 0) {
@@ -144,4 +209,4 @@ bool searchMatrixII(vector<vector<int>>& matrix, int target) {
 }
 ```
 
-O(m + n) time - can't use pure binary search here.
+**Time: O(m + n)** — at most m + n steps, each O(1).

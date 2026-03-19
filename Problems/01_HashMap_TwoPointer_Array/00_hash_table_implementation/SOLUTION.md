@@ -25,9 +25,32 @@ struct HashTable {
 ```cpp
 int hash(int key) {
     return ((key % capacity) + capacity) % capacity;
-    // Double mod handles negative keys
 }
 ```
+
+**Why the double modulo:** In C++ (and C), the `%` operator preserves the
+sign of the dividend. For negative keys:
+
+```
+key = -7, capacity = 5
+-7 % 5 = -2   (C++ result, NOT the mathematical 3)
+```
+
+Mathematical modulo always returns a non-negative result: `-7 mod 5 = 3`.
+C++ returns `-2` because `-7 = (-1) × 5 + (-2)`, and C++ defines
+`(a/b)*b + a%b == a`, with integer division truncating toward zero.
+
+The fix `((key % capacity) + capacity) % capacity`:
+```
+((-7 % 5) + 5) % 5 = (-2 + 5) % 5 = 3 % 5 = 3
+```
+
+Adding `capacity` shifts a negative remainder into the positive range.
+The second `%` handles the case where the result of `key % capacity` was
+already non-negative (e.g., `(2 + 5) % 5 = 7 % 5 = 2`, unchanged).
+
+This is a C/C++ specific hazard. Python's `%` always returns a
+non-negative result, so `hash(key) = key % capacity` works directly.
 
 ### Put Operation
 
@@ -184,6 +207,41 @@ void remove(int key) {
 ### Space
 
 O(n + m) where n = elements, m = buckets
+
+## Load Factor and Why 0.75
+
+The **load factor** α = size / capacity (number of stored elements divided
+by number of buckets). It directly determines expected performance.
+
+**For separate chaining:** The expected chain length equals α. At α = 0.75,
+the average lookup traverses 0.75 nodes per bucket. At α = 2.0, chains
+average 2 nodes — still O(1) but with 2.67x more comparisons. Chaining
+degrades gracefully; even high load factors only increase the constant.
+
+**For open addressing:** The expected number of probes for a successful
+search is approximately `(1/α) × ln(1/(1-α))` (uniform probing), and for
+an unsuccessful search approximately `1/(1-α)`:
+
+```
+α = 0.50 → ~1.4 probes (successful), 2.0 probes (miss)
+α = 0.75 → ~1.8 probes (successful), 4.0 probes (miss)
+α = 0.90 → ~2.6 probes (successful), 10.0 probes (miss)
+α = 0.99 → ~4.7 probes (successful), 100.0 probes (miss)
+```
+
+Open addressing degrades rapidly as α approaches 1.0 because every
+insertion must find an empty slot, and near-full tables have few.
+
+**Why 0.75:** It balances space efficiency (75% of allocated memory is
+used) against collision rate (chains average < 1 node for chaining, ~4
+probes for open addressing misses). Java's `HashMap` uses this threshold.
+Some implementations use 0.5 for open addressing (more probe-sensitive)
+or 1.0 for chaining (more collision-tolerant).
+
+**Why resize to 2×:** Doubling capacity halves the load factor. Since
+resizing copies all n elements (O(n) work), amortized over the n
+insertions that caused the resize, each insertion pays O(1) amortized
+cost — the same argument as `std::vector` doubling.
 
 ## Resizing (Rehashing)
 

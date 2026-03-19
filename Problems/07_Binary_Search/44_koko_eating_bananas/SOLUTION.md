@@ -107,13 +107,98 @@ int minEatingSpeed(vector<int>& piles, int h) {
 }
 ```
 
-## Why Binary Search Works
+## Why Binary Search Works: The Monotonic Predicate
 
-The `canFinish` function is **monotonic**:
-- If speed k works, all speeds > k also work
-- If speed k doesn't work, all speeds < k also don't work
+The `canFinish` function is **monotonic**: if speed k works, all speeds > k
+also work; if speed k fails, all speeds < k also fail. This is the sole
+prerequisite for binary search. Not sorted data — monotonicity of a predicate.
 
-This monotonicity enables binary search.
+### The Paradigm Shift
+
+Standard binary search (as in problems 41-43) searches for an **element** in a
+sorted collection. The sorted array is the input, and the algorithm asks "is
+this the element I want?"
+
+Binary search on a monotonic predicate is fundamentally different. There is no
+sorted array. Instead:
+
+1. **A domain of candidate answers** — here, integers [1, max(piles)]
+2. **A predicate function** P(x) that returns true or false for each candidate
+3. **Monotonicity** — there exists a threshold T such that:
+   - P(x) = false for all x < T
+   - P(x) = true for all x >= T
+   (or the reverse, depending on the problem)
+
+The goal is to find T: the boundary where the predicate flips.
+
+```
+Speed:     1    2    3    4    5    6    7    8    9   10   11
+P(speed): [F]  [F]  [F]  [T]  [T]  [T]  [T]  [T]  [T]  [T]  [T]
+                          ↑
+                     threshold T = 4 (minimum valid speed)
+```
+
+Binary search does not care what the predicate computes internally. It only
+needs the false-false-...-true-true-... structure. Each probe at `mid`
+determines which side of T it falls on and halves the search space.
+
+### Standard Binary Search Is a Special Case
+
+Searching for element `target` in sorted array `A` is equivalent to:
+
+```
+Domain:    indices [0, n-1]
+Predicate: P(i) = (A[i] >= target)
+Monotonicity: guaranteed because A is sorted
+```
+
+The first index where P(i) = true is `lower_bound`. The element search just
+adds an equality check. Every sorted-array binary search is implicitly a
+predicate search — the paradigm here is the general form.
+
+### Why Monotonicity Is the Prerequisite
+
+If the predicate is not monotonic, binary search gives a wrong answer:
+
+```
+Speed:     1    2    3    4    5    6    7
+P(speed): [F]  [T]  [F]  [T]  [T]  [F]  [T]
+```
+
+Probing mid=4 gives true, so binary search moves left. But P(3)=false and
+P(2)=true — the boundary is not unique. Binary search assumes a single
+transition point. Without monotonicity, the search space cannot be halved
+because a true result does not imply all values to one side are also true.
+
+**Proving monotonicity for this problem:** If Koko can finish at speed k, then
+at speed k+1 she spends `ceil(pile/(k+1)) <= ceil(pile/k)` hours on every pile
+(larger denominator, same or smaller ceiling). Total hours is a sum of
+non-increasing terms, so it is non-increasing. The predicate `hours <= h`
+transitions from false to true at exactly one speed, and stays true for all
+higher speeds.
+
+### The `left < right` Loop vs `left <= right`
+
+Element search uses `left <= right` because the answer is an exact match —
+terminate when found. Predicate search uses `left < right` because the answer
+is a boundary — when `left == right`, that single remaining candidate IS the
+boundary. There is no "not found" case; the boundary always exists within
+[1, max(piles)].
+
+The template difference:
+
+```
+Element search:                    Predicate search:
+while (left <= right)              while (left < right)
+  if (found) return mid              if (P(mid)) right = mid
+  if (too small) left = mid+1        else left = mid + 1
+  if (too large) right = mid-1     return left
+return -1
+```
+
+In element search, `right = mid - 1` because mid was checked and rejected.
+In predicate search, `right = mid` because mid satisfies the predicate and
+might be the minimum — cannot discard it.
 
 ## Edge Cases
 
@@ -124,19 +209,46 @@ This monotonicity enables binary search.
 
 ## Pattern: Binary Search on Answer
 
-This pattern appears in many problems:
-- Minimum/maximum value that satisfies condition
-- Capacity/speed/size optimization
+This pattern appears whenever the problem asks for a minimum or maximum value
+satisfying a condition, and the condition is monotonic over the value range.
 
-Template:
+**Recognizing the pattern:** The problem says "minimum speed," "maximum
+distance," "smallest capacity," or similar. There is a feasibility check that
+is monotonic in the answer variable. You are not searching a data structure —
+you are searching the number line.
+
+**Template for finding minimum valid value:**
 ```cpp
 while (left < right) {
-    int mid = (left + right) / 2;
-    if (condition(mid)) {
-        right = mid;  // For minimum
-        // left = mid + 1; // For maximum
+    int mid = left + (right - left) / 2;
+    if (feasible(mid)) {
+        right = mid;      // mid works, try smaller
     } else {
-        left = mid + 1;
+        left = mid + 1;   // mid fails, need larger
     }
 }
+return left;  // smallest value where feasible() is true
 ```
+
+**Template for finding maximum valid value:**
+```cpp
+while (left < right) {
+    int mid = left + (right - left + 1) / 2;  // Round UP
+    if (feasible(mid)) {
+        left = mid;       // mid works, try larger
+    } else {
+        right = mid - 1;  // mid fails, need smaller
+    }
+}
+return left;  // largest value where feasible() is true
+```
+
+**Why round up for maximum:** When `left + 1 == right` and `feasible(left)` is
+true, `mid = left + (right - left) / 2 = left` (floor). Then `left = mid =
+left` — infinite loop. Rounding up gives `mid = right`, breaking the tie.
+This asymmetry exists because `left = mid` (keep mid) vs `left = mid + 1`
+(discard mid) have different convergence behavior.
+
+**Problems using this pattern in this set:** Koko Eating Bananas (this
+problem), Split Array Largest Sum, Capacity to Ship Packages, Magnetic Force
+Between Two Balls, Minimized Maximum of Products Distributed.

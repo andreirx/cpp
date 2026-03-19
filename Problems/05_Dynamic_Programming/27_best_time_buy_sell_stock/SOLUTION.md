@@ -72,6 +72,46 @@ Kadane on changes:
 Subarray [4, -2, 3] = buy at day 1, sell at day 4.
 ```
 
+### What Is Kadane's Algorithm?
+
+Kadane's algorithm finds the maximum-sum contiguous subarray in O(n) time. It
+maintains one state: the maximum sum of any subarray ENDING at the current
+position.
+
+```
+maxEndingHere = max(nums[i], maxEndingHere + nums[i])
+maxSoFar      = max(maxSoFar, maxEndingHere)
+```
+
+At each position, the decision is: extend the current subarray by including
+`nums[i]`, or start a new subarray at `nums[i]`. If the accumulated sum is
+negative, starting fresh is better — a negative prefix can only reduce a
+future sum.
+
+**Why it works:** Every maximum-sum subarray ends somewhere. By computing the
+best subarray ending at EACH index and taking the overall maximum, we
+exhaustively consider all candidates. The key is that `maxEndingHere` at
+index `i` depends only on `maxEndingHere` at index `i-1` — this is the DP
+substructure.
+
+**Formal invariant:** After processing index `i`, `maxEndingHere` equals
+`max over all j <= i of sum(nums[j..i])`, and `maxSoFar` equals
+`max over all j <= k <= i of sum(nums[j..k])`.
+
+**Connection to this problem:** Each daily change `prices[i] - prices[i-1]`
+represents the profit or loss of holding the stock for one day. The sum of
+changes from day `j` to day `k` telescopes:
+
+```
+(prices[j+1] - prices[j]) + (prices[j+2] - prices[j+1]) + ... + (prices[k] - prices[k-1])
+= prices[k] - prices[j]
+```
+
+This is exactly the profit of buying on day `j` and selling on day `k`.
+Finding the maximum contiguous subarray of changes is therefore equivalent to
+finding the maximum single-transaction profit. The running-minimum approach
+and Kadane's approach compute the same answer through different lenses.
+
 This perspective shows why the problem is related to DP/Kadane's.
 
 ## Edge Cases
